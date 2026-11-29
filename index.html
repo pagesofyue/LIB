@@ -1012,6 +1012,32 @@ body.kindle-form #field-formats,body.kindle-form #formatPanels,body.kindle-form 
 body.kindle-form #blurbToggle>summary,body.kindle-form #pubInfoToggle>summary{list-style:none;cursor:default;pointer-events:none;font-weight:600;color:var(--ink);margin-bottom:6px;}
 body.kindle-form #blurbToggle>summary::-webkit-details-marker,body.kindle-form #pubInfoToggle>summary::-webkit-details-marker{display:none;}
 body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;padding:0;}
+/* ---- library card: roomier text, due date lower right ---- */
+.card-top{position:relative;align-items:stretch;}
+.card-info{display:flex;flex-direction:column;min-height:177px;}
+.card .stamp-col{position:absolute;right:0;bottom:0;}
+.card h3{font-size:23px;line-height:1.2;margin:0 0 6px;overflow-wrap:break-word;}
+.card .byline{font-size:16.5px;margin:0 0 4px;}
+.card .series-line,.card .arc-source,.card .card-pages{font-size:15px;line-height:1.4;white-space:normal;overflow:visible;text-overflow:clip;max-width:none;margin:3px 0 0;}
+.card .card-pages{font-family:var(--font-mono);color:var(--muted);}
+.card .arc-source,.card .card-pages{padding-right:78px;}
+.card .rating-row{margin:auto 0 0;padding-top:8px;}
+.card .stars{font-size:17px;height:17px;}
+.card .rating-row .rating-num{font-size:14px;}
+@media(max-width:520px){.card h3{font-size:20px;}.card .byline{font-size:15px;}.card .series-line,.card .arc-source,.card .card-pages{font-size:14px;}.card-info{min-height:147px;}}
+/* ---- library card: one line per detail ---- */
+.card h3,.card .byline,.card .series-line,.card .arc-source,.card .card-pages{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding-right:0;}
+.card h3{font-size:23px;line-height:1.25;margin:0 0 6px;}
+.card .byline{font-size:16.5px;}
+.card .series-line,.card .arc-source,.card .card-pages{font-size:15px;}
+.cc-front,.card .cover-thumb{width:112px;height:168px;}
+.card .cover-thumb.audiobook-cover{height:112px;}
+.cc-audio{width:72px;height:72px;}
+.cc-audio.solo{width:112px;height:112px;}
+.cc-wrap.both{padding-right:28px;padding-bottom:24px;}
+.card-top{gap:16px;}
+.card-info{min-height:168px;}
+@media(max-width:520px){.cc-front,.card .cover-thumb{width:96px;height:144px;}.cc-audio{width:62px;height:62px;}.cc-audio.solo{width:96px;height:96px;}.card-info{min-height:144px;}}
 </style>
 </head>
 <body>
@@ -2865,7 +2891,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var cardPageCount = pgFmt ? pgFmt.totalPages : ((!b.formats || !b.formats.length) && b.format !== 'Audiobook' ? b.totalPages : 0);
     var pagesHtml = (cardPageCount && activeShelf !== 'amazon') ? '<p class="card-pages">' + Number(cardPageCount).toLocaleString() + ' pages</p>' : '';
 
-    var seriesHtml = b.series ? '<p class="series series-line">' + escapeHtml(b.series) + ((b.seriesNumber || b.seriesNumber === 0) ? ' · Book ' + b.seriesNumber : '') + '</p>' : '';
+    var seriesHtml = b.series ? '<p class="series series-line">' + escapeHtml(b.series) + ((b.seriesNumber || b.seriesNumber === 0) ? ', #' + b.seriesNumber : '') + '</p>' : '';
 
     var cardRating = af.rating > 0 ? af.rating : Math.max.apply(null, [b.rating || 0].concat((b.formats || []).map(function(f){ return f.rating || 0; })));
     var ratingHtml = cardRating > 0 ? '<div class="rating-row">' + starsHtml(cardRating) + '<span class="rating-num">' + fmtRatingNum(cardRating) + '</span></div>' : '';
@@ -2892,7 +2918,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         '<div class="cover-col cc">' + ribbonHtml + cardCoversHtml(b, coverHtml) + '</div>' +
         '<div class="card-info"><h3>' + escapeHtml(b.title) + '</h3>' +
         (b.author ? '<p class="byline">' + escapeHtml(b.author) + '</p>' : '') +
-        seriesHtml + pagesHtml + kindleHtml + arcSourceHtml + ratingHtml + '</div>' +
+        seriesHtml + kindleHtml + arcSourceHtml + pagesHtml + ratingHtml + '</div>' +
         stampColHtml +
       '</div>' +
       progressHtml +
@@ -2950,28 +2976,26 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     return card;
   }
 
+  // Every line on a library card stays on ONE line: shrink the text a little to fit (never below a readable minimum), then cut with an ellipsis.
   function shrinkSeriesLines(){
-    document.querySelectorAll('.series-line').forEach(function(el){
-      var size = 12;
-      el.style.fontSize = size + 'px';
-      var guard = 0;
-      while(el.scrollWidth > el.clientWidth && size > 8.5 && guard < 20){
-        size -= 0.5;
+    var specs = [['.card h3', 23, 15], ['.card .byline', 16.5, 13.5], ['.card .series-line', 15, 13], ['.card .arc-source', 15, 13], ['.card .card-pages', 15, 13]];
+    specs.forEach(function(sp){
+      document.querySelectorAll(sp[0]).forEach(function(el){
+        var size = sp[1], guard = 0;
         el.style.fontSize = size + 'px';
-        guard++;
-      }
-    });
-    document.querySelectorAll('.arc-source').forEach(function(el){
-      var size = 10.5;
-      el.style.fontSize = size + 'px';
-      var guard = 0;
-      while(el.scrollWidth > el.clientWidth && size > 7 && guard < 20){
-        size -= 0.5;
-        el.style.fontSize = size + 'px';
-        guard++;
-      }
+        while(el.scrollWidth > el.clientWidth + 0.5 && size > sp[2] && guard < 40){
+          size -= 0.5;
+          el.style.fontSize = size + 'px';
+          guard++;
+        }
+      });
     });
   }
+  (function(){
+    var t = null;
+    window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(shrinkSeriesLines, 120); });
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ shrinkSeriesLines(); });
+  })();
 
   function computeDuplicateIds(){
     var groups = {};
@@ -4266,7 +4290,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     pendingCover = b ? (b.cover || null) : null;
     initialTopCover = pendingCover;
     pendingBackCover = b ? (b.backCover || null) : null;
-    pendingAudioCover = b ? (vcAudio(b) || null) : null;
+    pendingAudioCover = b ? (vcAudioRaw(b) || null) : null;
     initialAudioCover = pendingAudioCover;
     updateCoverExtraNote();
     renderFormCover();
@@ -5320,13 +5344,19 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   var currentViewBookId = null;
 
   // ---- covers: front (Paperback/EPUB share one), audiobook (square), back (stored, viewed in the lightbox) ----
-  function vcAudio(b){
+  function hasAudiobookFormat(b){
+    return (b.formats && b.formats.length) ? b.formats.some(function(f){ return f.type === 'Audiobook'; }) : b.format === 'Audiobook';
+  }
+  // what is stored (kept even when the Audiobook format isn't ticked)
+  function vcAudioRaw(b){
     if(b.audiobookCover) return b.audiobookCover;
     var a = (b.formats || []).find(function(x){ return x.type === 'Audiobook' && x.cover; });
     return a ? a.cover : '';
   }
+  // what is shown: only when the book actually has the Audiobook format
+  function vcAudio(b){ return hasAudiobookFormat(b) ? vcAudioRaw(b) : ''; }
   function vcFront(b){
-    var aud = vcAudio(b), c = '';
+    var aud = vcAudioRaw(b), c = '';
     (b.formats || []).forEach(function(x){ if(!c && x.type !== 'Audiobook' && x.cover) c = x.cover; });
     if(!c && b.cover && b.cover !== aud) c = b.cover;
     return c;
@@ -5680,11 +5710,11 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   function cmRender(){
     var keep = {};
     ['front', 'back', 'audio'].forEach(function(k){ var el = document.getElementById('cmUrl_' + k); if(el) keep[k] = el.value; });
-    document.getElementById('cvMgrBody').innerHTML = cmSection('front', 'Front cover', true, false) + cmSection('back', 'Back cover', false, false) + cmSection('audio', 'Audiobook cover (square)', false, true);
+    document.getElementById('cvMgrBody').innerHTML = cmSection('front', 'Front cover', true, false) + cmSection('back', 'Back cover', false, false) + (cm.audioOk ? cmSection('audio', 'Audiobook cover (square)', false, true) : '<div class="cm-sec"><div class="cm-h">Audiobook cover <em>(not available)</em></div><p class="hint" style="margin:0;">Tick Audiobook under Formats first. The audiobook cover only shows for books that have that format.</p></div>');
       ['front', 'back', 'audio'].forEach(function(k){ var el = document.getElementById('cmUrl_' + k); if(el && keep[k]) el.value = keep[k]; });
   }
   function openCoverMgr(b){
-    cm = {id: b.id, v: {front: vcFront(b), back: b.backCover || '', audio: vcAudio(b)}, src: {}};
+    cm = {id: b.id, audioOk: hasAudiobookFormat(b), v: {front: vcFront(b), back: b.backCover || '', audio: vcAudioRaw(b)}, src: {}};
     ['front', 'back', 'audio'].forEach(function(k){ cm.src[k] = cm.v[k] ? (/^data:/.test(cm.v[k]) ? 'upload' : 'url') : ''; });
     document.getElementById('cvMgrBody').innerHTML = ''; cmNote('');
     cmRender();
@@ -5724,8 +5754,9 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   document.getElementById('cvMgrCancel').onclick = function(){ document.getElementById('cvMgrOverlay').style.display = 'none'; };
   function renderFormCover(){
     var el = document.getElementById('coverPreview');
-    var au = pendingAudioCover || '';
-    var fr = (pendingCover && pendingCover !== au) ? pendingCover : '';
+    var audioOn = checkedFormatTypes().indexOf('Audiobook') !== -1;
+    var au = (audioOn && pendingAudioCover) ? pendingAudioCover : '';
+    var fr = (pendingCover && (pendingCover !== (pendingAudioCover || '') || !audioOn)) ? pendingCover : '';
     el.classList.remove('cp-combo', 'audiobook-cover');
     if(fr && au){
       el.classList.add('cp-combo');
@@ -5744,11 +5775,11 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(!el) return;
     var parts = [];
     if(pendingBackCover) parts.push('back \u2713');
-    if(pendingAudioCover) parts.push('audiobook \u2713');
+    if(pendingAudioCover && checkedFormatTypes().indexOf('Audiobook') !== -1) parts.push('audiobook \u2713');
     el.textContent = parts.join(' \u00b7 ');
   }
   document.getElementById('moreCoversBtn').onclick = function(){
-    cm = {id: null, draft: true, v: {front: pendingCover || '', back: pendingBackCover || '', audio: pendingAudioCover || ''}, src: {}};
+    cm = {id: null, draft: true, audioOk: checkedFormatTypes().indexOf('Audiobook') !== -1, v: {front: pendingCover || '', back: pendingBackCover || '', audio: pendingAudioCover || ''}, src: {}};
     ['front', 'back', 'audio'].forEach(function(k){ cm.src[k] = cm.v[k] ? (/^data:/.test(cm.v[k]) ? 'upload' : 'url') : ''; });
     document.getElementById('cvMgrBody').innerHTML = ''; cmNote('');
     cmRender();
@@ -5810,7 +5841,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var panels = document.getElementById('formatPanels');
     panels.addEventListener('change', updateDateRow);
     new MutationObserver(updateDateRow).observe(panels, {childList: true});
-    document.getElementById('formatCheckboxRow').addEventListener('change', function(){ setTimeout(updateDateRow, 0); });
+    document.getElementById('formatCheckboxRow').addEventListener('change', function(){ setTimeout(function(){ updateDateRow(); renderFormCover(); updateCoverExtraNote(); }, 0); });
   })();
 
   function buildReviewPageHtml(b){

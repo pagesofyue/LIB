@@ -987,7 +987,7 @@ const isHttp=u=>typeof u==="string"&&/^https?:\/\//i.test(u)&&u.length<1500;
 const isRead=b=>b.status==="finished"||(b.formats||[]).some(f=>f&&f.status==="finished");
 const isDnf=b=>!isRead(b)&&(b.status==="dnf"||(b.formats||[]).some(f=>f&&f.status==="dnf"));
 const insts=b=>b.formats&&b.formats.length?b.formats:(b.format?[{ownership:b.ownership,isARC:!!b.isARC,arcSource:b.arcSource,cover:b.cover}]:[]);
-const audioOf=b=>b.audiobookCover||((b.formats||[]).find(x=>x.type==="Audiobook"&&x.cover)||{}).cover||"";
+const audioOf=b=>{const f=b.formats||[];if(f.length?!f.some(x=>x.type==="Audiobook"):b.format!=="Audiobook")return"";return b.audiobookCover||(f.find(x=>x.type==="Audiobook"&&x.cover)||{}).cover||""};
 const frontOf=b=>{const f=b.formats||[],au=b.audiobookCover||((f.find(x=>x.type==="Audiobook"&&x.cover)||{}).cover)||"";let c="";f.forEach(x=>{if(!c&&x.type!=="Audiobook"&&x.cover)c=x.cover});if(!c&&b.cover&&b.cover!==au)c=b.cover;return c};
 function coverOf(b,any){const fo=frontOf(b);if(isHttp(fo)||(any&&fo))return fo;const c=[b.cover].concat(insts(b).map(f=>f&&f.cover)).filter(x=>typeof x==="string"&&x);return c.find(isHttp)||(any?c[0]:"")||""}
 function handleFor(name){const info=dash.auth[name];if(!info||!info.socials||!info.socials.length)return"";
