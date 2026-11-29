@@ -243,7 +243,7 @@ body[data-theme="velaris"] .tab:hover{border-color:rgba(239,231,255,0.7);}
 body[data-theme="velaris"] .reader-intro h2,
 body[data-theme="velaris"] .shelf-heading{color:#EFE7FF;text-shadow:0 2px 8px rgba(8,4,26,0.6);}
 body[data-theme="velaris"] .reader-intro p{color:#D2C6F1;text-shadow:0 1px 6px rgba(8,4,26,0.55);}
-.app{max-width:1080px;margin:0 auto;padding:28px 20px 80px;
+.app{max-width:1280px;margin:0 auto;padding:28px 20px 80px;
       background-color: rgba(255, 255, 255, 0.15); 
   backdrop-filter: blur(8px); 
   -webkit-backdrop-filter: blur(8px);
@@ -891,6 +891,34 @@ a.small-btn{text-decoration:none;display:inline-block;}
 .cc-audio img{width:100%;height:100%;object-fit:contain;display:block;}
 .cc-wrap.both .cc-audio{position:absolute;right:0;bottom:0;}
 .cc-audio.solo{width:84px;height:84px;}
+/* roomier library cards */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:22px;}
+.card{padding:22px 22px 18px;border-radius:14px;}
+.card-topline{margin:0 0 18px 0;}
+.card-top{gap:20px;}
+.genre-tab{font-size:12px;padding:8px 18px;}
+.card-id-badge{font-size:14px;}
+.card h3{font-size:21px;margin:0 0 5px;}
+.card .byline{font-size:14.5px;}
+.series-line{font-size:14px;}
+.card-pages{font-size:13px;margin:5px 0 0;}
+.arc-source{font-size:13px;margin-top:4px;}
+.stars{font-size:16px;height:16px;}
+.rating-row{margin:10px 0 3px;}
+.rating-row .rating-num{font-size:13px;}
+.progress-text{font-size:12.5px;}
+.progress-bar{height:6px;}
+.stamp{width:66px;font-size:11.5px;}
+.cc-front{width:118px;height:177px;}
+.cc-audio{width:80px;height:80px;}
+.cc-wrap.both{padding-right:40px;padding-bottom:30px;}
+.cc-audio.solo{width:118px;height:118px;}
+.card .cover-thumb{width:118px;height:177px;}
+.card .cover-thumb.audiobook-cover{height:118px;}
+.card-actions{gap:7px;margin-top:16px;padding-top:14px;}
+.icon-btn{padding:8px 11px;font-size:13px;}
+.icon-btn svg{width:16px;height:16px;}
+@media(max-width:520px){.card{padding:18px 16px 14px;}.cc-front,.card .cover-thumb{width:98px;height:147px;}.cc-audio{width:68px;height:68px;}.cc-audio.solo{width:98px;height:98px;}.card h3{font-size:19px;}}
 .card-top{position:relative;}
 .card-top .read-stamp,.card-top .dnf-stamp,.card-top .hold-stamp,.card-top .requested-stamp{position:absolute;right:6px;top:50%;transform:translateY(-50%) rotate(-12deg);font-size:30px;font-weight:800;letter-spacing:.14em;border-width:3px;border-style:double;padding:4px 16px;opacity:.5;pointer-events:none;z-index:2;}
 .card-top .hold-stamp,.card-top .requested-stamp{font-size:20px;padding:4px 12px;}
@@ -1805,13 +1833,6 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   // Short labels keep the pill row compact enough to never clip inside the card,
   // even with all three formats active; the full name is still in the title attr.
   var FORMAT_SHORT_LABEL = {'Paperback': 'Print', 'eBook / ePub': 'eBook', 'Audiobook': 'Audio'};
-  function formatTabsHtml(b, af){
-    if(!b.formats || b.formats.length < 2) return '';
-    return '<div class="format-tabs">' + b.formats.map(function(f){
-      var label = FORMAT_SHORT_LABEL[f.type] || f.type;
-      return '<button type="button" data-fmtid="' + f.id + '" title="' + escapeHtml(f.type) + '" class="' + (f.id === af.id ? 'active' : '') + '">' + escapeHtml(label) + '</button>';
-    }).join('') + '</div>';
-  }
   var readerLinks = [];
   var customStampDataUrl = '';
   var currentPostcardBook = null;
@@ -1974,10 +1995,6 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   }
   // Convenience accessors used throughout the app so we can gradually move call sites
   // over to the multi-format model without breaking everything in one pass.
-  function primaryFormat(b){
-    if(b.formats && b.formats.length){ return b.formats[0]; }
-    return null;
-  }
   function formatTypesOf(b){
     if(b.formats && b.formats.length){
       return b.formats.map(function(f){ return f.type; }).filter(Boolean);
@@ -2495,11 +2512,6 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 
   // True once every format the person owns is either finished or DNF'd — used to
   // decide whether a book-level ARC due date should still count as "due soon".
-  function bookIsFullyDone(b){
-    var instances = formatInstancesOf(b);
-    if(!instances.length) return false;
-    return instances.every(function(f){ return f.status === 'finished' || f.status === 'dnf'; });
-  }
 
   // True if ANY format is marked finished — used for "books read"/"needs review"
   // stats, which are naturally per-book already since rating/review/dateFinished
@@ -5682,6 +5694,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(cm.v[k] && cm.src[k] && cm.src[k] !== how && !window.confirm('This cover already has ' + (cm.src[k] === 'upload' ? 'an uploaded image' : 'an image from a link') + '. Replace it with the ' + (how === 'upload' ? 'uploaded image' : 'link') + '?')) return;
     var typed = document.getElementById('cmUrl_' + k); if(typed && how === 'url') typed.value = '';
     cm.v[k] = val; cm.src[k] = how; cmRender();
+    if(how === 'url' && !/^data:/.test(val)) cmNote("That site doesn't allow copying its images, so this one is kept as a link. It shows fine in the app, but it may come out blank in the annotation board's PDF or image exports. Upload the image instead to be safe.");
   }
   document.getElementById('cvMgrBody').addEventListener('change', function(e){
     var inp = e.target; if(inp.getAttribute('data-cm') !== 'file' || !inp.files[0]) return;
@@ -5839,19 +5852,6 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   // Renders a horizontal, scrollable strip of book covers — used by both
   // the Series tab and each series group inside the Authors tab, so a
   // series always looks the same wherever it shows up.
-  function buildHorizontalBooksHtml(list, nextUpId){
-    return '<div class="hbook-row">' + list.map(function(b){
-      var isNext = nextUpId && b.id === nextUpId;
-      var label = isNext ? 'Next up' : statusLabelFor(b);
-      var coverHtml = b.cover ? '<img src="' + b.cover + '" alt="">' : '<span class="ph">No cover</span>';
-      var numHtml = (b.seriesNumber || b.seriesNumber === 0) ? ('Book ' + b.seriesNumber + ' · ') : '';
-      return '<div class="hbook-item" data-book-id="' + b.id + '" title="' + escapeHtml(b.title) + '">' +
-        '<div class="hbook-cover">' + coverHtml + '</div>' +
-        '<p class="hbook-title">' + numHtml + escapeHtml(b.title) + '</p>' +
-        '<p class="hbook-status">' + escapeHtml(label) + '</p>' +
-        '</div>';
-    }).join('') + '</div>';
-  }
 
   // Cover thumbnail + edit-pencil button shared by the Series tab card
   // header and each series group heading in the Authors tab.
@@ -7374,39 +7374,7 @@ function openBookView(id){
     requested: 'var(--requested-deep)'
   };
 
-  function buildReviewsToolbarHtml(){
-    var options = Object.keys(REVIEWS_SORT_OPTIONS).map(function(key){
-      return '<option value="' + key + '"' + (key === reviewsSortKey ? ' selected' : '') + '>' + escapeHtml(REVIEWS_SORT_OPTIONS[key]) + '</option>';
-    }).join('');
-    return '<div class="toolbar-search-sort">' +
-      '<div class="authors-search-wrap" style="margin-bottom:0;">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
-        '<input type="text" id="reviewsSearchInput" placeholder="Search your shelf..." value="' + escapeHtml(reviewsSearchTerm) + '">' +
-      '</div>' +
-      '<select id="reviewsSortSelect">' + options + '</select>' +
-      '<a class="annotate-link" href="annotation-board.html" style="margin-left:auto;white-space:nowrap;">\uD83D\uDCDD Annotations</a>' +
-      '</div>';
-  }
 
-  function wireReviewsToolbarHandlers(){
-    var input = document.getElementById('reviewsSearchInput');
-    if(input){
-      input.focus();
-      var val = input.value;
-      input.setSelectionRange(val.length, val.length);
-      input.oninput = function(){
-        reviewsSearchTerm = input.value;
-        renderReviewsView();
-      };
-    }
-    var select = document.getElementById('reviewsSortSelect');
-    if(select){
-      select.onchange = function(){
-        reviewsSortKey = select.value;
-        renderReviewsView();
-      };
-    }
-  }
 
   var REVIEWS_SORT_COMPARATORS = {
     title: function(a, b){ return (a.title || '').localeCompare(b.title || ''); },
@@ -7423,21 +7391,6 @@ function openBookView(id){
   // Flattens every matching book into one sorted grid — piles and series
   // clusters disappear while a sort is active, with a small colored status
   // tag on each cover so status is still visible at a glance.
-  function buildFlatSortedShelfHtml(list){
-    if(!list.length) return '<div class="cal-empty-note">No books to show.</div>';
-    var cmp = REVIEWS_SORT_COMPARATORS[reviewsSortKey] || REVIEWS_SORT_COMPARATORS.title;
-    var sorted = list.slice().sort(cmp);
-    var items = sorted.map(function(b){
-      var coverHtml = b.cover ? '<img src="' + b.cover + '" alt="">' : '<span class="ph">' + escapeHtml((b.title || '?').charAt(0)) + '</span>';
-      var tagColor = REVIEWS_STATUS_TAG_COLORS[b.status] || 'var(--muted)';
-      return '<div class="shelf-book flat-shelf-item" data-book-id="' + b.id + '" title="' + escapeHtml(b.title) + '">' +
-        '<div class="flat-shelf-cover' + (b.format === 'Audiobook' ? ' audiobook-cover' : '') + '">' + coverHtml + '</div>' +
-        '<span class="flat-shelf-status-tag" style="background:' + tagColor + ';">' + escapeHtml(statusLabelFor(b)) + '</span>' +
-        '<p class="flat-shelf-title">' + escapeHtml(b.title) + '</p>' +
-        '</div>';
-    }).join('');
-    return '<div class="grid flat-shelf-grid">' + items + '</div>';
-  }
 
   // ===================== Annotations tab (replaces the old Reviews shelf) =====================
   var annFilter = 'all', annSort = 'finished', annQuery = '';

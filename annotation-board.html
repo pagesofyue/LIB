@@ -16,6 +16,7 @@ h1{font-family:'Special Elite',monospace;font-weight:400;font-size:26px;margin:0
 #back:hover{text-decoration:underline}
 #cloud{float:right;margin-top:2px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 11px;font:600 12px system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer;opacity:.9}
 #cloud[data-s="ok"]{color:var(--acc);border-color:var(--acc)}#cloud[data-s="err"]{color:#c0504d;border-color:#c0504d}#cloud[data-s="busy"]{opacity:.65}
+.cp .aud{position:absolute;right:34px;bottom:34px;width:230px;height:230px;border:6px solid #fff;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.35)}.cp .aud img{position:static;width:100%;height:100%;object-fit:contain}
 /* ---- Annotations dashboard (shown when no ?book= is given) ---- */
 body.dash>*:not(#dash):not(script){display:none!important}
 #dash{display:none}body.dash #dash{display:block}
@@ -208,6 +209,8 @@ textarea{font:inherit;font-size:14px;width:100%;color:var(--fg);background:var(-
   <div class="cvpn" id="pnFront" hidden>
     <label class="f">Front cover link<input id="cFront" type="url" placeholder="https://…"></label>
     <label class="f">Full wrap link (one image across front, spine and back)<input id="cWrap" type="url" placeholder="https://…"></label>
+    <label class="f">Audiobook cover link (optional, shown small over the front cover)<input id="cAudio" type="url" placeholder="https://…"></label>
+    <label class="f"><span><input id="cAudOn" type="checkbox" checked> Show the audiobook cover on the front page</span></label>
   </div>
   <div class="cvpn" id="pnBack" hidden>
     <label class="f">Back cover link<input id="cBack" type="url" placeholder="https://…"></label>
@@ -295,7 +298,7 @@ const cur=()=>S.pages[S.pi],nid=()=>Math.max(0,...cur().map(i=>i.id))+1,get=id=>
 
 // ---- history + saving ----
 const H={a:[],i:-1,busy:false},SRC=new Map(),SRCI=[];let t,warned=0,pending=false,dirtyMd=false,touched=false;
-const shot=()=>JSON.stringify({p:S.pages,c:S.cover,i:S.info,s:S.ps||[],pi:S.pi},(k,v)=>{if((k=="src"||k=="spineImg"||k=="front"||k=="back")&&typeof v=="string"&&v.length>200){let n=SRC.get(v);if(n==null){n=SRCI.length;SRCI.push(v);SRC.set(v,n)}return"@@"+n}return v});
+const shot=()=>JSON.stringify({p:S.pages,c:S.cover,i:S.info,s:S.ps||[],pi:S.pi},(k,v)=>{if((k=="src"||k=="spineImg"||k=="front"||k=="back"||k=="audio")&&typeof v=="string"&&v.length>200){let n=SRC.get(v);if(n==null){n=SRCI.length;SRCI.push(v);SRC.set(v,n)}return"@@"+n}return v});
 const unshot=j=>JSON.parse(j,(k,v)=>typeof v=="string"&&v.startsWith("@@")?SRCI[+v.slice(2)]:v);
 function hist(){if(H.busy)return;const j=shot();if(H.a[H.i]===j)return;H.a=H.a.slice(0,H.i+1);H.a.push(j);if(H.a.length>60)H.a.shift();H.i=H.a.length-1;uiHist()}
 function uiHist(){$("#undo").disabled=H.i<=0;$("#redo").disabled=H.i>=H.a.length-1}
@@ -354,6 +357,7 @@ function buildCover(){
  sp.style.cssText=`left:730px;width:124px;color:${c.spineInk||(c.spineImg?"#fff":ink(c.spine))}`+(c.spineImg?"":wr&&c.spineClear?";background:transparent":`;background:${c.spine||"#3f2d66"}`);
  if(!wr){pb.textContent="back cover";back.append(pb);const b=document.createElement("b"),i2=document.createElement("i");b.textContent=T;i2.textContent=c.author||"";pf.append(b,i2);fr.append(pf)}
  if(c.back)back.append(img(c.back,wr?null:pb,"back"));if(c.front)fr.append(img(c.front,wr?null:pf,"front"));
+ if(c.audio&&!c.audioOff){const au=div("aud"),ai=new Image();ai.src=c.audio;ai.alt="";ai.draggable=false;ai.onerror=()=>au.remove();au.append(ai);fr.append(au)}
  const sw=div("spw"),st=div("st"),si=div("si");st.textContent=T;si.textContent=idx;
  const sf=FMAP[c.spineFont];if(sf){st.style.fontFamily=sf;if(!BOLDOK.has(c.spineFont))st.style.fontWeight="400"}
  if(c.spineImg){sp.classList.add("img");sp.append(img(c.spineImg,null,"spine"))}
@@ -551,9 +555,10 @@ $("#snap").onchange=e=>{S.snap=e.target.checked;save()};
 document.querySelectorAll(".bar").forEach(b=>b.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()}));
 
 // ---- cover details ----
-const CF=[["cTitle","title","input"],["cAuthor","author","input"],["cSeries","series","input"],["cIdx","idx","input"],["cFront","front","change"],["cBack","back","change"],["cWrap","wrap","change"],["cSpine","spine","input"],["cSpFont","spineFont","change"],["cSpInk","spineInk","input"],["cSpWrap","spineClear","change"]];
+const CF=[["cTitle","title","input"],["cAuthor","author","input"],["cSeries","series","input"],["cIdx","idx","input"],["cFront","front","change"],["cBack","back","change"],["cAudio","audio","change"],["cWrap","wrap","change"],["cSpine","spine","input"],["cSpFont","spineFont","change"],["cSpInk","spineInk","input"],["cSpWrap","spineClear","change"]];
 CF.forEach(([id,k,ev])=>$("#"+id).addEventListener(ev,e=>{S.cover[k]=e.target.value.trim()&&k!="spine"?e.target.value.trim():e.target.value;refreshCover();head();save()}));
-function syncCover(){CF.forEach(([id,k])=>$("#"+id).value=S.cover[k]||(k=="spine"?"#3f2d66":""));$("#cTitle").placeholder=BOOK||"Book title";$("#cSpInk").value=S.cover.spineInk||(S.cover.spineImg?"#ffffff":inkOf(S.cover.spine));syncAdj();syncInfo();syncCvTab();$("#eyeSp").hidden=!window.EyeDropper}
+$("#cAudOn").onchange=e=>{S.cover.audioOff=!e.target.checked;refreshCover();save()};
+function syncCover(){$("#cAudOn").checked=!S.cover.audioOff;CF.forEach(([id,k])=>$("#"+id).value=S.cover[k]||(k=="spine"?"#3f2d66":""));$("#cTitle").placeholder=BOOK||"Book title";$("#cSpInk").value=S.cover.spineInk||(S.cover.spineImg?"#ffffff":inkOf(S.cover.spine));syncAdj();syncInfo();syncCvTab();$("#eyeSp").hidden=!window.EyeDropper}
 
 
 // ---- cover tabs (expand the selected part) ----
@@ -905,7 +910,7 @@ $("#hlFile").onchange=async e=>{
 window.__bd={get KEY(){return KEY},get S(){return S},get fresh(){return fresh},get touched(){return touched},BOOK,flush(){if(pending){clearTimeout(t);persist()}}};
 /* library covers: replace the board's front/back only if it is empty, was itself taken from the library, or came from the link param */
 window.__bd.applyLib=function(L){const c=S.cover,hs=v=>v.length+":"+v.slice(-40);let ch=false;
- for(const[k,mk]of[["front","_lf"],["back","_lb"]]){const v=L[k]||"";if(!v)continue;
+ for(const[k,mk]of[["front","_lf"],["back","_lb"],["audio","_la"]]){const v=L[k]||"";if(!v||(k=="audio"&&c.audioOff))continue;
   if(!c[k]||c[mk]===hs(c[k])||(k=="front"&&c[k]===P.get("cover"))){if(c[k]!==v){c[k]=v;ch=true}if(c[mk]!==hs(v)){c[mk]=hs(v);ch=true}}}
  if(!ch)return;refreshCover();syncCover();if(!fresh||touched)persist()};
 </script>
@@ -982,6 +987,7 @@ const isHttp=u=>typeof u==="string"&&/^https?:\/\//i.test(u)&&u.length<1500;
 const isRead=b=>b.status==="finished"||(b.formats||[]).some(f=>f&&f.status==="finished");
 const isDnf=b=>!isRead(b)&&(b.status==="dnf"||(b.formats||[]).some(f=>f&&f.status==="dnf"));
 const insts=b=>b.formats&&b.formats.length?b.formats:(b.format?[{ownership:b.ownership,isARC:!!b.isARC,arcSource:b.arcSource,cover:b.cover}]:[]);
+const audioOf=b=>b.audiobookCover||((b.formats||[]).find(x=>x.type==="Audiobook"&&x.cover)||{}).cover||"";
 const frontOf=b=>{const f=b.formats||[],au=b.audiobookCover||((f.find(x=>x.type==="Audiobook"&&x.cover)||{}).cover)||"";let c="";f.forEach(x=>{if(!c&&x.type!=="Audiobook"&&x.cover)c=x.cover});if(!c&&b.cover&&b.cover!==au)c=b.cover;return c};
 function coverOf(b,any){const fo=frontOf(b);if(isHttp(fo)||(any&&fo))return fo;const c=[b.cover].concat(insts(b).map(f=>f&&f.cover)).filter(x=>typeof x==="string"&&x);return c.find(isHttp)||(any?c[0]:"")||""}
 function handleFor(name){const info=dash.auth[name];if(!info||!info.socials||!info.socials.length)return"";
@@ -1066,7 +1072,7 @@ async function pullLib(){
   const bid=new URLSearchParams(location.search).get("bid");let b=null;
   if(bid){const sn=await getDoc(doc(db,"users",uid,"books",bid));if(sn.exists())b=sn.data()}
   if(!b){const all=await getDocs(collection(db,"users",uid,"books")),k=key(B.BOOK);all.forEach(d=>{const x=d.data();if(!b&&key(x.title)===k)b=x})}
-  if(b)B.applyLib({front:frontOf(b),back:b.backCover||""})
+  if(b)B.applyLib({front:frontOf(b),back:b.backCover||"",audio:audioOf(b)})
  }catch(e){console.error("library covers:",e)}}
 if(!B.BOOK)drawShell();
 onAuthStateChanged(auth,u=>{uid=u?u.uid:null;ready=false;if(!B.BOOK){dash.signed=!!u;if(u)dashLoad();else{dash.state="out";drawShell()}return}if(u)sync().then(r=>{if(r!=="reload")pullLib()});else ui("out","☁ Sign in to sync","Sign in with the same Google account as your library to save notes to the cloud")});
