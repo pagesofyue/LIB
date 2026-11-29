@@ -1424,6 +1424,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     <h2 style="margin-bottom:4px;">Cover management</h2>
     <p class="hint" style="margin:0 0 4px;">Upload an image or paste a link for each cover. You don't need both.</p>
     <div id="cvMgrBody"></div>
+    <p id="cmMsg" role="alert" style="color:var(--dnf-deep);font-size:13px;min-height:18px;margin:8px 0 0;"></p>
     <div class="modal-actions"><button type="button" class="btn-secondary" id="cvMgrCancel">Cancel</button><button type="button" class="btn-primary" id="cvMgrSave">Save covers</button></div>
   </div>
 </div>
@@ -5660,26 +5661,32 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       '<div class="cm-prev' + (square ? ' sq' : '') + '">' + (v ? '<img src="' + escapeHtml(v) + '" alt="">' : '<span>No image</span>') + '</div>' +
       '<div class="cm-ctl"><label class="small-btn" style="cursor:pointer;">' + (v ? 'Replace image' : 'Upload image') + '<input type="file" accept="image/*" data-cm="file" data-k="' + k + '" hidden></label>' +
       '<span class="cm-or">or</span>' +
-      '<div class="cm-url"><input type="url" placeholder="Paste image URL" id="cmUrl_' + k + '"><button type="button" class="small-btn" data-cm="url" data-k="' + k + '">Use link</button></div>' +
+      '<div class="cm-url"><input type="url" placeholder="Paste image URL, then Use link (or just Save)" id="cmUrl_' + k + '"><button type="button" class="small-btn" data-cm="url" data-k="' + k + '">Use link</button></div>' +
       (v ? '<button type="button" class="lnk" data-cm="rm" data-k="' + k + '">Remove</button>' : '') + '</div></div></div>';
   }
+  function cmNote(msg){ var e = document.getElementById('cmMsg'); if(e) e.textContent = msg || ''; }
   function cmRender(){
+    var keep = {};
+    ['front', 'back', 'audio'].forEach(function(k){ var el = document.getElementById('cmUrl_' + k); if(el) keep[k] = el.value; });
     document.getElementById('cvMgrBody').innerHTML = cmSection('front', 'Front cover', true, false) + cmSection('back', 'Back cover', false, false) + cmSection('audio', 'Audiobook cover (square)', false, true);
+      ['front', 'back', 'audio'].forEach(function(k){ var el = document.getElementById('cmUrl_' + k); if(el && keep[k]) el.value = keep[k]; });
   }
   function openCoverMgr(b){
     cm = {id: b.id, v: {front: vcFront(b), back: b.backCover || '', audio: vcAudio(b)}, src: {}};
     ['front', 'back', 'audio'].forEach(function(k){ cm.src[k] = cm.v[k] ? (/^data:/.test(cm.v[k]) ? 'upload' : 'url') : ''; });
+    document.getElementById('cvMgrBody').innerHTML = ''; cmNote('');
     cmRender();
     document.getElementById('cvMgrOverlay').style.display = 'flex';
   }
   function cmSet(k, val, how){
     if(cm.v[k] && cm.src[k] && cm.src[k] !== how && !window.confirm('This cover already has ' + (cm.src[k] === 'upload' ? 'an uploaded image' : 'an image from a link') + '. Replace it with the ' + (how === 'upload' ? 'uploaded image' : 'link') + '?')) return;
+    var typed = document.getElementById('cmUrl_' + k); if(typed && how === 'url') typed.value = '';
     cm.v[k] = val; cm.src[k] = how; cmRender();
   }
   document.getElementById('cvMgrBody').addEventListener('change', function(e){
     var inp = e.target; if(inp.getAttribute('data-cm') !== 'file' || !inp.files[0]) return;
     var k = inp.getAttribute('data-k');
-    resizeImage(inp.files[0], 360, 0.85).then(function(d){ cmSet(k, d, 'upload'); }).catch(function(){ showBanner("Couldn't read that image."); });
+    resizeImage(inp.files[0], 360, 0.85).then(function(d){ cmSet(k, d, 'upload'); }).catch(function(){ cmNote("Couldn't read that image."); });
   });
   document.getElementById('cvMgrBody').addEventListener('click', function(e){
     var btn = e.target.closest('[data-cm]'); if(!btn) return;
@@ -5688,11 +5695,18 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(act === 'url'){
       var raw = document.getElementById('cmUrl_' + k).value;
       if(!raw.trim()) return;
+      cmNote('');
       cmFromUrl(raw).then(function(d){
-        if(!d){ showBanner("Couldn't load that image link. Use the direct image address (it usually ends in .jpg or .png)."); return; }
+        if(!d){ cmNote("Couldn't load that image link. Use the direct image address (it usually ends in .jpg or .png), or upload the image instead."); return; }
         cmSet(k, d, 'url');
       });
     }
+  });
+  document.getElementById('cvMgrBody').addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' || !e.target.id || e.target.id.indexOf('cmUrl_') !== 0) return;
+    e.preventDefault();
+    var btn = document.querySelector('#cvMgrBody [data-cm="url"][data-k="' + e.target.id.slice(6) + '"]');
+    if(btn) btn.click();
   });
   document.getElementById('cvMgrCancel').onclick = function(){ document.getElementById('cvMgrOverlay').style.display = 'none'; };
   function renderFormCover(){
@@ -5723,10 +5737,21 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   document.getElementById('moreCoversBtn').onclick = function(){
     cm = {id: null, draft: true, v: {front: pendingCover || '', back: pendingBackCover || '', audio: pendingAudioCover || ''}, src: {}};
     ['front', 'back', 'audio'].forEach(function(k){ cm.src[k] = cm.v[k] ? (/^data:/.test(cm.v[k]) ? 'upload' : 'url') : ''; });
+    document.getElementById('cvMgrBody').innerHTML = ''; cmNote('');
     cmRender();
     document.getElementById('cvMgrOverlay').style.display = 'flex';
   };
-  document.getElementById('cvMgrSave').onclick = function(){
+  document.getElementById('cvMgrSave').onclick = async function(){
+    cmNote('');
+    var labels = {front: 'front cover', back: 'back cover', audio: 'audiobook cover'}, keys = ['front', 'back', 'audio'];
+    for(var i = 0; i < keys.length; i++){
+      var el = document.getElementById('cmUrl_' + keys[i]);
+      if(el && el.value.trim()){
+        var got = await cmFromUrl(el.value);
+        if(!got){ cmNote("Couldn't load the link for the " + labels[keys[i]] + ". Use the direct image address (it usually ends in .jpg or .png), or upload the image instead."); return; }
+        cm.v[keys[i]] = got; cm.src[keys[i]] = 'url'; el.value = '';
+      }
+    }
     if(cm.draft){
       pendingCover = cm.v.front || null;
       pendingBackCover = cm.v.back || null;
@@ -5741,12 +5766,12 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var F = cm.v.front || '', K = cm.v.back || '', A = cm.v.audio || '';
     var fm = b.formats || [];
     var needsFront = !fm.length || fm.some(function(f){ return f.type !== 'Audiobook'; });
-    if(needsFront && !F){ showBanner('A front cover is required for this book.'); return; }
+    if(needsFront && !F && vcFront(b)){ cmNote('The front cover can be replaced but not removed.'); return; }
     fm.forEach(function(f){ f.cover = (f.type === 'Audiobook') ? A : F; });
     b.cover = F || (fm[0] && fm[0].cover) || A || '';
     if(A) b.audiobookCover = A; else delete b.audiobookCover;
     if(K) b.backCover = K; else delete b.backCover;
-    if(JSON.stringify(b).length > 950000){ showBanner('Those images are too large to save together. Try smaller ones.'); return; }
+    if(JSON.stringify(b).length > 950000){ cmNote('Those images are too large to save together. Try smaller ones.'); return; }
     books = books.map(function(x){ return x.id === b.id ? b : x; });
     saveBookRemote(b);
     document.getElementById('cvMgrOverlay').style.display = 'none';
