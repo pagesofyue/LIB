@@ -817,14 +817,14 @@ body.shelf-kindle .toolbar{justify-content:flex-end;}
 .k-search{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--ink);font-family:var(--font-body);font-size:14px;margin-bottom:18px;}
 .k-boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
 .k-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 14px;}
-@media(min-width:640px){.k-boxes{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}.k-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}}
+@media(min-width:640px){.k-boxes{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}.k-tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}}
 .k-box{position:relative;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);padding:18px 10px 12px;text-align:center;cursor:pointer;overflow:hidden;}
 .k-box:hover{border-color:var(--accent);}
-.k-stack{position:relative;width:112px;height:84px;margin:0 auto 12px;}
-.k-mini{position:absolute;bottom:0;left:calc(var(--i) * 30px);width:52px;height:78px;border-radius:3px;border:1px solid var(--line-strong);background:var(--paper);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(calc((var(--i) - 1) * 4deg));z-index:calc(3 - var(--i));}
+.k-stack{position:relative;width:136px;height:112px;margin:0 auto 14px;}
+.k-mini{position:absolute;bottom:0;left:calc(var(--i) * 34px);width:68px;height:102px;border-radius:3px;border:1px solid var(--line-strong);background:var(--paper);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(calc((var(--i) - 1) * 4deg));z-index:calc(3 - var(--i));}
 .k-mini img{width:100%;height:100%;object-fit:cover;display:block;}
 .k-mini.done{opacity:.6;}.k-mini.done img{opacity:.55;filter:grayscale(1);}
-.k-bname{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--ink);line-height:1.25;}
+.k-bname{font-family:var(--font-display);font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.25;}
 .k-bmeta{font-size:12px;color:var(--muted);margin-top:3px;}
 .k-bar{height:3px;border-radius:2px;background:var(--line);margin:9px 6px 0;overflow:hidden;}
 .k-bar i{display:block;height:100%;background:var(--accent);}
@@ -832,50 +832,103 @@ body.shelf-kindle .toolbar{justify-content:flex-end;}
 .k-cov{aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;font-size:12px;color:var(--muted);}
 .k-cov img{width:100%;height:100%;object-fit:cover;display:block;margin:-8px;padding:0;width:calc(100% + 16px);height:calc(100% + 16px);max-width:none;}
 .k-info{position:relative;min-height:72px;padding:8px 2px 4px;}
-.k-title{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.25;padding-right:20px;}
-.k-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.k-title{font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;padding-right:20px;}
+.k-sub{font-size:13px;color:var(--muted);margin-top:2px;}
 .k-note{position:absolute;top:6px;right:0;z-index:3;text-decoration:none;font-size:14px;}
 .k-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;z-index:2;}
-.k-stamp span{display:block;transform:rotate(-9deg);border:3px double currentColor;border-radius:6px;padding:1px 12px;font-family:var(--font-stamp);font-weight:800;font-size:24px;letter-spacing:.18em;opacity:.42;text-align:center;line-height:1.15;}
-.k-stamp small{display:block;font-size:11px;letter-spacing:.1em;font-weight:700;}
+.k-stamp span{display:block;transform:rotate(-9deg);border:4px double currentColor;border-radius:8px;padding:2px 16px;font-family:var(--font-stamp);font-weight:800;font-size:40px;letter-spacing:.16em;opacity:.45;text-align:center;line-height:1.15;}
+.k-stamp small{display:block;font-size:15px;letter-spacing:.1em;font-weight:700;}
 .k-stamp.read{color:var(--accent-deep);}
 .k-stamp.dnf{color:#b4483f;}
 .k-stamp.cleared{color:var(--accent-deep);}
-.k-stamp.cleared span{font-size:19px;}
+.k-stamp.cleared span{font-size:30px;}
 .k-empty{padding:26px 4px;color:var(--muted);font-size:14px;}
+.modal.fl{max-width:1180px;width:96vw;padding:0;overflow:hidden;}
+.modal.fl.fl-compact{max-width:640px;}
+.fl-pad{padding:20px 32px 22px;}
+.fl-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:32px;}
+.fl-l{padding-right:32px;border-right:1px solid var(--line);min-width:0;}
+.fl-r{min-width:0;}
+.fl .cover-upload{flex-direction:column;align-items:flex-start;}
+.fl .cover-preview{width:150px;height:225px;}
+.fl .cover-preview.audiobook-cover{height:150px;}
+.fl .cover-btns{flex-direction:row;flex-wrap:wrap;align-items:center;}
+.fl-compact .fl-grid{display:block;}
+@media(max-width:760px){.fl-grid{grid-template-columns:1fr;}.fl-l{padding-right:0;border-right:0;}.fl-pad{padding:16px;}.fl .cover-preview{width:120px;height:180px;}}
+.lib-seg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px;}
+.lib-seg-label{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;}
+.lib-seg-btns{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden;}
+.lib-seg-btn{background:var(--card);border:0;padding:7px 16px;font-family:var(--font-body);font-size:13px;color:var(--muted);cursor:pointer;}
+.lib-seg-btn.active{background:var(--ink);color:var(--paper);}
+.ann-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 0;}
+.ann-top h2{font-family:var(--font-display);font-size:26px;font-weight:600;margin:0;color:var(--ink);}
+.ann-stats{color:var(--muted);font-size:13px;margin:4px 0 14px;}
+.ann-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.ann-search{flex:1 1 100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--ink);font-family:var(--font-body);font-size:14px;}
+.ann-bar select{padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);font-family:var(--font-body);font-size:13px;}
+.ann-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px;}
+@media(min-width:640px){.ann-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));}}
+.ann-card{cursor:pointer;}
+.ann-cov{aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);box-shadow:0 6px 14px rgba(59,42,85,.2);}
+.ann-cov img{width:100%;height:100%;object-fit:cover;display:block;}
+.ann-title{font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;margin-top:10px;}
+.ann-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+.ann-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.ann-badge{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted);}
+.ann-badge.ok{color:var(--accent-deep);border-color:var(--accent);}
+.ann-badge.warn{color:var(--dnf-deep);border-color:var(--dnf-deep);}
+.ann-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+a.small-btn{text-decoration:none;display:inline-block;}
+.ann-toggle{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden;}
+.ann-toggle button{background:var(--card);border:0;padding:6px 14px;font-family:var(--font-body);font-size:12.5px;color:var(--muted);cursor:pointer;}
+.ann-toggle button.on{background:var(--ink);color:var(--paper);}
+.shelf-book.annotated{position:relative;}
+.shelf-book.annotated::after{content:"\1F4DD";position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:11px;line-height:1;pointer-events:none;}
+.cover-col.cc{width:auto;}
+.cc-wrap{position:relative;display:inline-block;}
+.cc-wrap.both{padding-right:30px;padding-bottom:22px;}
+.cc-front{width:84px;height:126px;border-radius:5px;overflow:hidden;background:var(--card-hover);box-shadow:0 6px 14px rgba(59,42,85,.28);}
+.cc-front img{width:100%;height:100%;object-fit:cover;display:block;}
+.cc-audio{width:58px;height:58px;border-radius:8px;overflow:hidden;background:var(--card-hover);border:2px solid var(--card);box-shadow:0 4px 10px rgba(59,42,85,.32);}
+.cc-audio img{width:100%;height:100%;object-fit:contain;display:block;}
+.cc-wrap.both .cc-audio{position:absolute;right:0;bottom:0;}
+.cc-audio.solo{width:84px;height:84px;}
+.card-top{position:relative;}
+.card-top .read-stamp,.card-top .dnf-stamp,.card-top .hold-stamp,.card-top .requested-stamp{position:absolute;right:6px;top:50%;transform:translateY(-50%) rotate(-12deg);font-size:30px;font-weight:800;letter-spacing:.14em;border-width:3px;border-style:double;padding:4px 16px;opacity:.5;pointer-events:none;z-index:2;}
+.card-top .hold-stamp,.card-top .requested-stamp{font-size:20px;padding:4px 12px;}
 /* ---- Landscape book preview ---- */
-.modal.vl{max-width:980px;padding:0;overflow:hidden;}
+.modal.vl{max-width:1240px;width:96vw;min-height:min(88vh,860px);padding:0;overflow:hidden;display:flex;flex-direction:column;}
 .vl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
 .vl-top .annotate-link{letter-spacing:0;text-transform:none;}
 .vl-x{background:none;border:0;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px;}
-.vl-body{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0;padding:20px 24px 4px;}
-.vl-l{padding-right:24px;border-right:1px solid var(--line);}
-.vl-r{padding-left:24px;min-width:0;}
-.vl .modal-actions{margin:0;padding:12px 24px 18px;}
-@media(max-width:760px){.vl-body{grid-template-columns:1fr;padding:16px 16px 4px;}.vl-l{padding-right:0;border-right:0;padding-bottom:14px;}.vl-r{padding-left:0;}}
+.vl-body{flex:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:0;padding:26px 32px 8px;}
+.vl-l{padding-right:32px;border-right:1px solid var(--line);}
+.vl-r{padding-left:32px;min-width:0;}
+.vl .modal-actions{margin:0;padding:14px 32px 22px;}
+@media(max-width:760px){.vc-front{height:260px;}.vl-body{grid-template-columns:1fr;padding:16px 16px 4px;}.vl-l{padding-right:0;border-right:0;padding-bottom:14px;}.vl-r{padding-left:0;}}
 .vc-wrap{position:relative;display:flex;justify-content:center;align-items:flex-start;margin:0 auto 10px;width:max-content;max-width:100%;}
-.vc-wrap.both{padding-right:78px;padding-bottom:34px;}
+.vc-wrap.both{padding-right:100px;padding-bottom:44px;}
 .vc-front,.vc-audio{display:block;border:0;padding:0;background:var(--card-hover);cursor:zoom-in;}
-.vc-front{height:230px;border-radius:5px;box-shadow:0 8px 18px rgba(59,42,85,.28);}
+.vc-front{height:320px;border-radius:5px;box-shadow:0 8px 18px rgba(59,42,85,.28);}
 .vc-front img{height:100%;width:auto;max-width:100%;display:block;border-radius:5px;}
-.vc-audio{width:128px;height:128px;border-radius:10px;border:3px solid var(--card);box-shadow:0 6px 14px rgba(59,42,85,.32);overflow:hidden;}
+.vc-audio{width:170px;height:170px;border-radius:10px;border:3px solid var(--card);box-shadow:0 6px 14px rgba(59,42,85,.32);overflow:hidden;}
 .vc-wrap.both .vc-audio{position:absolute;right:0;bottom:0;}
-.vc-audio.solo{width:190px;height:190px;}
+.vc-audio.solo{width:260px;height:260px;}
 .vc-audio img{width:100%;height:100%;object-fit:contain;display:block;}
-.vc-none{width:150px;height:225px;border-radius:6px;border:1px dashed var(--line-strong);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;}
+.vc-none{width:200px;height:300px;border-radius:6px;border:1px dashed var(--line-strong);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;}
 .vc-dnf{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-16deg);border:3px double var(--dnf-deep);color:var(--dnf-deep);border-radius:6px;padding:0 12px;font-family:var(--font-stamp);font-weight:800;font-size:30px;letter-spacing:.16em;opacity:.55;pointer-events:none;background:rgba(255,255,255,.35);}
 .vc-tools{text-align:center;margin-bottom:12px;}
 .vl-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;}
 .vl-chip{font-size:11.5px;padding:3px 10px;border-radius:999px;background:var(--card-hover);border:1px solid var(--line-strong);color:var(--ink);}
-.vl-row{display:flex;gap:12px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line);}
-.vl-row .dl{width:92px;flex:none;color:var(--muted);}
+.vl-row{display:flex;gap:14px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);}
+.vl-row .dl{width:104px;flex:none;color:var(--muted);}
 .vl-row .dv{flex:1;min-width:0;overflow-wrap:anywhere;}
 .vl-dnftag{color:var(--dnf-deep);font-weight:700;letter-spacing:.08em;}
-.vl-title{font-family:var(--font-display);font-size:30px;line-height:1.15;margin:0 0 4px;}
-.vl-author{font-style:italic;color:var(--muted);font-size:17px;margin:0 0 12px;}
-.vl-series{font-size:14px;margin:0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.vl-title{font-family:var(--font-display);font-size:36px;line-height:1.15;margin:0 0 4px;}
+.vl-author{font-style:italic;color:var(--muted);font-size:19px;margin:0 0 12px;}
+.vl-series{font-size:15px;margin:0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
 .vl-h{font-family:var(--font-display);font-size:15px;margin:16px 0 6px;}
-.vl-blurb{font-size:14px;line-height:1.65;white-space:pre-wrap;}
+.vl-blurb{font-size:15.5px;line-height:1.7;white-space:pre-wrap;}
 .vl-blurb.clamp{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden;}
 .vl-more .detail-format-cover{display:none;}
 .vl-links h4{display:flex;align-items:center;gap:8px;}
@@ -962,7 +1015,6 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         <option value="velaris">🌌 Velaris</option>
         <option value="wisteria">💜 Wisteria</option>
       </select>
-      <button type="button" class="notif-badge" id="icsExportBtn"><span class="badge-emoji">📅</span><span class="badge-label"> Export to Calendar (.ics)</span></button>
       <div class="account-row" id="accountRow"></div>
     </div>
   </div>
@@ -971,14 +1023,14 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 
   <div class="view-nav" id="mainNav">
     <button class="view-tab active" id="navLibrary">My Library</button>
-    <button class="view-tab" id="navReviews">Reviews</button>
+    <button class="view-tab" id="navReviews">Annotations</button>
     <button class="view-tab" id="navAmazon">Kindle</button>
     <div class="nav-dropdown" id="navBrowseDropdown">
       <button type="button" class="nav-dropdown-trigger" id="navBrowseTrigger">Browse <span class="caret">▾</span></button>
       <div class="nav-dropdown-menu">
-        <button type="button" class="nav-dropdown-item" id="navSeries">Series</button>
-        <button type="button" class="nav-dropdown-item" id="navPlatforms">Platforms</button>
         <a class="nav-dropdown-item" href="./tbr.html">TBR List<span id="tbrCountBadge"></span></a>
+        <button type="button" class="nav-dropdown-item" id="randomizerBtn" title="Pick a random book">🎲 Randomizer</button>
+        <a class="nav-dropdown-item" href="https://lib.pagesofyue.com/atlas.html" target="_blank" rel="noopener">🗺️ Atlas</a>
       </div>
     </div>
     <div class="nav-dropdown" id="navProfileDropdown">
@@ -989,8 +1041,15 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         <button type="button" class="nav-dropdown-item" id="navManageLists">Manage Lists</button>
       </div>
     </div>
-    <button type="button" class="view-tab" id="randomizerBtn" title="Pick a random book">🎲 Randomizer</button>
-    <a class="view-tab" href="https://lib.pagesofyue.com/atlas.html" target="_blank" rel="noopener">🗺️ Atlas</a>
+  </div>
+
+  <div class="lib-seg" id="libSeg">
+    <span class="lib-seg-label">View by</span>
+    <div class="lib-seg-btns">
+      <button type="button" id="navAll" class="lib-seg-btn active">All books</button>
+      <button type="button" id="navSeries" class="lib-seg-btn">By series</button>
+      <button type="button" id="navPlatforms" class="lib-seg-btn">By platform</button>
+    </div>
   </div>
 
   <div id="libraryView">
@@ -1088,14 +1147,16 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 </div>
 
 <div class="overlay" id="overlay" style="display:none;">
-  <div class="modal">
-    <h2 id="modalTitle">Add a book</h2>
+  <div class="modal fl" id="formModal">
+    <div class="vl-top"><span>Book catalog / <span id="modalTitle">Add a book</span></span><button type="button" class="vl-x" id="modalCloseX" aria-label="Close">&#10005;</button></div>
+    <div class="fl-pad">
     <p class="hint" id="kindleIdLine" style="display:none;margin:-6px 0 12px;font-family:var(--font-mono);"></p>
     <p class="hint" id="moveHint" style="display:none;margin:-6px 0 12px;"></p>
     <form id="bookForm" novalidate>
       <div class="core-fields" id="coreFields1">
+      <div class="fl-grid"><div class="fl-l">
       <div class="field">
-        <label>Cover image <span id="coverReq">*</span> <span id="coverDefaultHint" style="font-weight:normal;color:var(--muted);">(default — used if a format below doesn't have its own)</span></label>
+        <label>Cover image <span id="coverReq">*</span> <span id="coverDefaultHint" style="font-weight:normal;color:var(--muted);">(front cover — add the back and audiobook covers with Edit covers in the book preview)</span></label>
         <div class="cover-upload">
           <div class="cover-preview" id="coverPreview"><span class="ph">No cover</span></div>
           <div class="cover-btns">
@@ -1103,34 +1164,10 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
             <input type="file" id="f_cover" accept="image/*" style="display:none;">
             <button type="button" class="small-btn" id="removeCoverBtn">Remove</button>
             <button type="button" class="small-btn" id="coverLinkBtn">From link</button>
+            <button type="button" class="small-btn" id="moreCoversBtn">Back &amp; audiobook covers</button>
+            <span class="hint" id="coverExtraNote" style="margin:0;"></span>
           </div>
         </div>
-      </div>
-      <div class="field">
-        <label>Title *</label>
-        <input type="text" id="f_title" required placeholder="The Book of the New Sun">
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>Author <span id="authorReq">*</span> <button type="button" id="newAuthorBtn" class="small-btn" style="margin-left:6px;font-weight:400;">＋ New author</button></label>
-          <input type="text" id="f_author" list="authorOptions" autocomplete="off" placeholder="Pick from your authors or type a name">
-          <datalist id="authorOptions"></datalist>
-          <p id="authorHint" style="font-size:12px;margin:4px 0 0;opacity:.8;"></p>
-        </div>
-        <div class="field">
-          <label>Series</label>
-          <input type="text" id="f_series" placeholder="e.g. The Broken Earth">
-        </div>
-      </div>
-      <div class="field">
-        <label>Book # in series</label>
-        <input type="number" id="f_seriesNum" min="0" step="0.5" placeholder="1">
-      </div>
-      <div class="field" id="field-blurb">
-        <details class="panel-toggle" id="blurbToggle">
-          <summary>Blurb (optional)</summary>
-          <textarea id="f_blurb" rows="4" placeholder="Paste the publisher's synopsis here..." style="width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);font-family:var(--font-body);font-size:14px;color:var(--ink);resize:vertical;"></textarea>
-        </details>
       </div>
       <div class="field">
         <label>Genre <button type="button" class="manage-link" id="openManageGenreBtn">Manage list</button></label>
@@ -1149,45 +1186,12 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         <p class="hint">Start typing to see matching tropes you've already used, or type a new one and hit Add.</p>
       </div>
 
-      <div class="field" id="field-formats" style="margin-top:6px;">
-        <label>Formats <span style="font-weight:normal;color:var(--muted);">(each gets its own cover, status, progress<span class="arcHint"> — and its own ARC info</span>)</span></label>
-        <div class="checkbox-row" id="formatCheckboxRow" style="gap:16px;flex-wrap:wrap;display:none;">
-          <span><input type="checkbox" class="f_formatType" value="Paperback" id="f_fmt_paperback"> <label for="f_fmt_paperback" style="display:inline;">Paperback</label></span>
-          <span><input type="checkbox" class="f_formatType" value="eBook / ePub" id="f_fmt_ebook"> <label for="f_fmt_ebook" style="display:inline;">eBook / ePub</label></span>
-          <span><input type="checkbox" class="f_formatType" value="Audiobook" id="f_fmt_audiobook"> <label for="f_fmt_audiobook" style="display:inline;">Audiobook</label></span>
-        </div>
-        <button type="button" class="manage-link" id="addAnotherFormatBtn" style="margin-top:2px;">+ Add another format</button>
-        <p class="hint" id="noFormatsHint" style="display:none;">Pick at least one format to track status and progress.</p>
-      </div>
-      <div id="formatPanels"></div>
-
-      <div class="field" id="field-pubinfo">
-        <details class="panel-toggle" id="pubInfoToggle">
-          <summary>Additional info (ISBN, length, publish date)</summary>
-          <div class="field-row">
-            <div class="field">
-              <label>ISBN</label>
-              <input type="text" id="f_isbn" placeholder="978-0-123456-78-9">
-            </div>
-            <div class="field">
-              <label>Length (pages)</label>
-              <input type="number" id="f_bookLength" min="0" placeholder="320">
-            </div>
-          </div>
-          <div class="field">
-            <label>Publish date</label>
-            <input type="text" id="f_publishDate" placeholder="e.g. 2019 or 2019-05-12">
-          </div>
-          <p class="hint">Length is the same page count used for reading progress — if a format above already has one set, that value wins here. Filled in automatically from a Libib import when left blank, same as blurb — see Export &gt; Update from Libib.</p>
-        </details>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
+      <div class="field-row" id="dateRow">
+        <div class="field" id="dateStartField">
           <label>Date started</label>
           <input type="date" id="f_dateStarted" lang="en-US">
         </div>
-        <div class="field">
+        <div class="field" id="dateFinishField">
           <label>Date finished</label>
           <input type="date" id="f_dateFinished" lang="en-US">
         </div>
@@ -1214,11 +1218,71 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
           <input type="text" id="f_amazonLink" placeholder="https://www.amazon.com/...">
         </div>
       </div>
+      </div><div class="fl-r">
+      <div class="field">
+        <label>Title *</label>
+        <input type="text" id="f_title" required placeholder="The Book of the New Sun">
+      </div>
+      <div class="field-row" style="grid-template-columns:1fr;">
+        <div class="field">
+          <label>Author <span id="authorReq">*</span> <button type="button" id="newAuthorBtn" class="small-btn" style="margin-left:6px;font-weight:400;">＋ New author</button></label>
+          <input type="text" id="f_author" list="authorOptions" autocomplete="off" placeholder="Pick from your authors or type a name">
+          <datalist id="authorOptions"></datalist>
+          <p id="authorHint" style="font-size:12px;margin:4px 0 0;opacity:.8;"></p>
+        </div>
+      </div>
+      <div class="field-row" style="grid-template-columns:1fr 96px;">
+        <div class="field">
+          <label>Series</label>
+          <input type="text" id="f_series" placeholder="e.g. The Broken Earth">
+        </div>
+        <div class="field">
+          <label>Book #</label>
+          <input type="number" id="f_seriesNum" min="0" step="0.5" placeholder="1">
+        </div>
+      </div>
+      <div class="field" id="field-blurb">
+        <details class="panel-toggle" id="blurbToggle">
+          <summary>Blurb (optional)</summary>
+          <textarea id="f_blurb" rows="4" placeholder="Paste the publisher's synopsis here..." style="width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);font-family:var(--font-body);font-size:14px;color:var(--ink);resize:vertical;"></textarea>
+        </details>
+      </div>
+      <div class="field" id="field-formats" style="margin-top:6px;">
+        <label>Formats <span style="font-weight:normal;color:var(--muted);">(each gets its own status and progress<span class="arcHint"> — and its own ARC info</span>)</span></label>
+        <div class="checkbox-row" id="formatCheckboxRow" style="gap:16px;flex-wrap:wrap;display:none;">
+          <span><input type="checkbox" class="f_formatType" value="Paperback" id="f_fmt_paperback"> <label for="f_fmt_paperback" style="display:inline;">Paperback</label></span>
+          <span><input type="checkbox" class="f_formatType" value="eBook / ePub" id="f_fmt_ebook"> <label for="f_fmt_ebook" style="display:inline;">eBook / ePub</label></span>
+          <span><input type="checkbox" class="f_formatType" value="Audiobook" id="f_fmt_audiobook"> <label for="f_fmt_audiobook" style="display:inline;">Audiobook</label></span>
+        </div>
+        <button type="button" class="manage-link" id="addAnotherFormatBtn" style="margin-top:2px;">+ Add another format</button>
+        <p class="hint" id="noFormatsHint" style="display:none;">Pick at least one format to track status and progress.</p>
+      </div>
+      <div id="formatPanels"></div>
+
+      <div class="field" id="field-pubinfo">
+        <details class="panel-toggle" id="pubInfoToggle">
+          <summary>Additional info (ISBN, publish date)</summary>
+          <div class="field-row">
+            <div class="field">
+              <label>ISBN</label>
+              <input type="text" id="f_isbn" placeholder="978-0-123456-78-9">
+            </div>
+            <div class="field" style="display:none;"><input type="number" id="f_bookLength" min="0"></div>
+          </div>
+          <div class="field">
+            <label>Publish date</label>
+            <input type="text" id="f_publishDate" placeholder="e.g. 2019 or 2019-05-12">
+          </div>
+          <p class="hint">Page count is set per format above. Filled in automatically from a Libib import when left blank.</p>
+        </details>
+      </div>
+
+      </div></div>
       </div>
       <div class="field" id="field-review">
         <label>Your review (optional)</label>
         <textarea id="f_review" rows="3" placeholder="A line or two about this one..." style="width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);font-family:var(--font-body);font-size:14px;color:var(--ink);resize:vertical;"></textarea>
-        <p class="hint">Shows up on your Reviews shelf and can be reused on postcards.</p>
+        <p class="hint">Shows up in the book preview and on the Annotations tab, and can be reused on postcards.</p>
       </div>
       <div class="field" id="field-nowplaying">
         <label>Now playing (optional)</label>
@@ -1233,6 +1297,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         <button type="submit" class="btn-primary" id="saveBtn">Save book</button>
       </div>
     </form>
+    </div>
   </div>
 </div>
 
@@ -1265,7 +1330,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         <label><input type="radio" name="postcardReviewMode" id="postcardUseCustomCaption" value="custom" checked> Write a one-off caption</label>
       </div>
       <textarea id="postcardReview" rows="3" placeholder="A line or two about this one..." style="width:100%;padding:10px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);font-family:var(--font-body);font-size:13px;color:var(--ink);resize:vertical;"></textarea>
-      <p class="hint">A one-off caption is separate from your actual review on the Reviews shelf — changes here only affect this postcard.</p>
+      <p class="hint">A one-off caption is separate from your actual review — changes here only affect this postcard.</p>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" id="postcardCancelBtn">Cancel</button>
@@ -1683,66 +1748,6 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     try{ localStorage.setItem('hiraya_theme', val); }catch(e){}
   });
 
-  // --- Calendar export (.ics) ------------------------------------------
-  // Builds a plain .ics file of every book's due date (ARC due dates and
-  // borrowed-paperback return dates) so it can be imported into Google
-  // Calendar, Apple Calendar, Outlook, etc. This is a one-time snapshot,
-  // not a live sync — re-export and re-import to pick up changes.
-  function icsEscape(str){
-    return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-  }
-  function icsDateStamp(dateStr){
-    return dateStr.replace(/-/g, '');
-  }
-  function buildIcsFeed(){
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hiraya Manawari//Reading Tracker//EN', 'CALSCALE:GREGORIAN'];
-    var now = new Date();
-    var stamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    var count = 0;
-    books.forEach(function(b){
-      var due = effectiveDueDate(b);
-      if(!due) return;
-      count++;
-      var nextDay = new Date(due + 'T00:00:00');
-      nextDay.setDate(nextDay.getDate() + 1);
-      var nextDayStr = nextDay.toISOString().slice(0, 10);
-      var descBits = [];
-      if(b.author) descBits.push('by ' + b.author);
-      if(b.isARC && b.arcSource) descBits.push('ARC via ' + b.arcSource);
-      lines.push('BEGIN:VEVENT');
-      lines.push('UID:' + b.id + '-due@hirayamanawari');
-      lines.push('DTSTAMP:' + stamp);
-      lines.push('DTSTART;VALUE=DATE:' + icsDateStamp(due));
-      lines.push('DTEND;VALUE=DATE:' + icsDateStamp(nextDayStr));
-      lines.push('SUMMARY:' + icsEscape('📚 ' + b.title + ' due'));
-      if(descBits.length) lines.push('DESCRIPTION:' + icsEscape(descBits.join(' · ')));
-      lines.push('END:VEVENT');
-    });
-    lines.push('END:VCALENDAR');
-    return {text: lines.join('\r\n'), count: count};
-  }
-
-  var icsExportBtn = document.getElementById('icsExportBtn');
-  if(icsExportBtn){
-    icsExportBtn.addEventListener('click', function(){
-      var feed = buildIcsFeed();
-      if(!feed.count){
-        showBanner('No due dates to export yet — add an ARC due date or borrow return date to a book first.');
-        return;
-      }
-      var blob = new Blob([feed.text], {type: 'text/calendar;charset=utf-8'});
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'hiraya-manawari-due-dates.ics';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showBanner('Exported ' + feed.count + ' due date' + (feed.count === 1 ? '' : 's') + ' — import the downloaded file into Google Calendar, Apple Calendar, or Outlook.');
-    });
-  }
-
   var books = [];
   // Two shelves share the same book model + UI. `books` always points at the active
   // shelf's array; books on the Amazon shelf carry shelf:'amazon' in storage.
@@ -1806,6 +1811,8 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   var customGenreColors = {};
   var arcSourcePrefixes = {};
   var pendingCover = null;
+  var initialTopCover = null;
+  var pendingBackCover = null, pendingAudioCover = null, initialAudioCover = null;
   var activeStatus = 'active';
   var dueSoonFilterActive = false;
   var confirmingDelete = null;
@@ -2024,7 +2031,10 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       try{
         window.cloudStore.listAnnotations().then(function(list){
           window.__annotated = new Set(list.map(function(a){ return String(a.book || a.title || '').trim().toLowerCase(); }));
+          window.__annotatedMap = {};
+          list.forEach(function(a){ window.__annotatedMap[String(a.book || a.title || '').trim().toLowerCase()] = a; });
           if(activeShelf === 'amazon'){ try{ render(); }catch(e){} }
+          if(typeof currentActiveNav !== 'undefined' && currentActiveNav === 'navReviews'){ try{ renderReviewsView(); }catch(e){} }
         }).catch(function(){});
       }catch(e){}
       if(data.tropeList && data.tropeList.length){ tropeList = data.tropeList; }
@@ -2368,6 +2378,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       render();
     });
     document.getElementById('statNeedsReview').onclick = function(){
+      annFilter = 'needs';
       switchView('navReviews');
     };
     document.getElementById('statFinished').onclick = function(e){
@@ -2747,6 +2758,16 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     return GENRE_COLOR_PALETTE[idx];
   }
 
+  // card covers: front (portrait) with the audiobook (square) overlapping, same idea as the preview
+  function cardCoversHtml(b, fallbackHtml){
+    var fr = vcFront(b), au = vcAudio(b);
+    function im(u){ return '<img src="' + escapeHtml(u) + '" alt="">'; }
+    if(fr && au) return '<div class="cc-wrap both"><div class="cc-front">' + im(fr) + '</div><div class="cc-audio">' + im(au) + '</div></div>';
+    if(fr) return '<div class="cc-wrap"><div class="cc-front">' + im(fr) + '</div></div>';
+    if(au) return '<div class="cc-wrap"><div class="cc-audio solo">' + im(au) + '</div></div>';
+    return '<div class="cover-thumb">' + fallbackHtml + '</div>';
+  }
+
   function bookCard(b){
     var af = getActiveFormatInstance(b) || {
       type: b.format || '', status: b.status || 'want', cover: b.cover || '',
@@ -2784,7 +2805,8 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var requestedStampHtml = af.status === 'requested' ? '<div class="requested-stamp">REQUESTED</div>' : '';
     var stampColHtml = (stampHtml || readStampHtml || dnfStampHtml || holdStampHtml || requestedStampHtml) ? '<div class="stamp-col">' + stampHtml + readStampHtml + dnfStampHtml + holdStampHtml + requestedStampHtml + '</div>' : '';
 
-    var arcSourceHtml = (af.isARC && af.arcSource) ? '<div class="arc-source">via ' + escapeHtml(af.arcSource) + '</div>' : '';
+    var arcSrcName = (af.isARC && af.arcSource) ? af.arcSource : ((b.isARC && b.arcSource) ? b.arcSource : '');
+    var arcSourceHtml = arcSrcName ? '<div class="arc-source">via ' + escapeHtml(arcSrcName) + '</div>' : '';
     var arcLinkHtml = (af.isARC && af.arcFormLink) ? '<a class="arc-link" href="' + escapeHtml(af.arcFormLink) + '" target="_blank" rel="noopener">Review form ↗</a>' : '';
 
     var kindleHtml = '';
@@ -2808,12 +2830,15 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       tagsHtml = '<div class="tags">' + tagSpans + seeMoreTagHtml + '</div>';
     }
 
-    var cardPageCount = af.totalPages || b.totalPages;
-    var pagesHtml = (cardPageCount && activeShelf !== 'amazon') ? '<p class="card-pages">' + Number(cardPageCount).toLocaleString() + ' ' + (af.type === 'Audiobook' ? 'chapters' : 'pages') + '</p>' : '';
+    // page count only (never audiobook chapters): taken from a non-audiobook format
+    var pgFmt = (b.formats || []).find(function(f){ return f.type !== 'Audiobook' && f.totalPages; });
+    var cardPageCount = pgFmt ? pgFmt.totalPages : ((!b.formats || !b.formats.length) && b.format !== 'Audiobook' ? b.totalPages : 0);
+    var pagesHtml = (cardPageCount && activeShelf !== 'amazon') ? '<p class="card-pages">' + Number(cardPageCount).toLocaleString() + ' pages</p>' : '';
 
     var seriesHtml = b.series ? '<p class="series series-line">' + escapeHtml(b.series) + ((b.seriesNumber || b.seriesNumber === 0) ? ' · Book ' + b.seriesNumber : '') + '</p>' : '';
 
-    var ratingHtml = (af.rating || af.rating === 0) && af.rating > 0 ? '<div class="rating-row">' + starsHtml(af.rating) + '<span class="rating-num">' + fmtRatingNum(af.rating) + '</span></div>' : '';
+    var cardRating = af.rating > 0 ? af.rating : Math.max.apply(null, [b.rating || 0].concat((b.formats || []).map(function(f){ return f.rating || 0; })));
+    var ratingHtml = cardRating > 0 ? '<div class="rating-row">' + starsHtml(cardRating) + '<span class="rating-num">' + fmtRatingNum(cardRating) + '</span></div>' : '';
 
     var isConfirming = confirmingDelete === b.id;
 
@@ -2834,14 +2859,13 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       migratedBadgeHtml +
       dupBadgeHtml +
       '<div class="card-top">' +
-        '<div class="cover-col">' + ribbonHtml + '<div class="cover-thumb' + (af.type === 'Audiobook' ? ' audiobook-cover' : '') + '">' + coverHtml + '</div>' + formatLabelHtml + '</div>' +
+        '<div class="cover-col cc">' + ribbonHtml + cardCoversHtml(b, coverHtml) + '</div>' +
         '<div class="card-info"><h3>' + escapeHtml(b.title) + '</h3>' +
         (b.author ? '<p class="byline">' + escapeHtml(b.author) + '</p>' : '') +
-        seriesHtml + pagesHtml + kindleHtml + arcSourceHtml + arcLinkHtml + '</div>' +
+        seriesHtml + pagesHtml + kindleHtml + arcSourceHtml + ratingHtml + '</div>' +
         stampColHtml +
       '</div>' +
-      formatTabsHtml(b, af) +
-      ratingHtml + tagsHtml + progressHtml +
+      progressHtml +
       '<div class="card-actions">' +
         '<a class="icon-btn post-image-btn" href="./social.html?tab=review&book=' + encodeURIComponent(b.id) + '" target="_blank" rel="noopener" title="Create post image"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"1.6\"/><path d=\"m21 15-4.5-4.5L6 21\"/><path d=\"M17 3v4M15 5h4\"/></svg></a>' +
         '<button class="icon-btn postcard-btn" title="Postcard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 8 10 6 10-6"/></svg></button>' +
@@ -3633,7 +3657,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var types = checkedFormatTypes();
     document.getElementById('noFormatsHint').style.display = types.length ? 'none' : 'block';
     var coverHintEl = document.getElementById('coverDefaultHint');
-    if(coverHintEl) coverHintEl.style.display = types.length > 1 ? 'inline' : 'none';
+    if(coverHintEl) coverHintEl.style.display = 'inline';
     var container = document.getElementById('formatPanels');
     container.innerHTML = types.map(function(type){
       var key = fmtKey(type);
@@ -3643,7 +3667,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       var cover = formatPendingCovers[type] || st.cover || '';
       var coverHtml = cover ? '<img src="' + cover + '" alt="">' : '<span class="ph">No cover</span>';
       var isArc = !!st.isARC;
-      var showFmtCover = types.length > 1;
+      var showFmtCover = false;
       // A single checked format always opens straight to its fields; with two or
       // more, panels start collapsed to a header pill and expand on tap so the
       // modal doesn't show every field for every format at once.
@@ -4007,6 +4031,13 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       var st = formatPanelState[type] || {};
       var existing = existingById[type];
       var cover = formatPendingCovers.hasOwnProperty(type) ? formatPendingCovers[type] : (existing ? existing.cover : '');
+      var topChanged = (pendingCover || null) !== (initialTopCover || null);
+      var nonAudioCount = checkedFormatTypes().filter(function(t){ return t !== 'Audiobook'; }).length;
+      if(topChanged && (type !== 'Audiobook' || !nonAudioCount)) cover = pendingCover || '';
+      if(type === 'Audiobook'){
+        if(pendingAudioCover !== initialAudioCover) cover = pendingAudioCover || '';
+        else if(nonAudioCount > 0 && pendingAudioCover) cover = pendingAudioCover;
+      }
       var isArc = !!st.isARC;
       return {
         id: existing ? existing.id : fmtUid(),
@@ -4099,7 +4130,8 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     data.ownership = primary ? primary.ownership : '';
     data.borrowDueDate = primary ? primary.borrowDueDate : '';
     data.rating = primary ? (primary.rating || 0) : 0;
-    data.cover = primary ? (primary.cover || pendingCover || null) : (pendingCover || null);
+    var frontFmt = (data.formats || []).filter(function(f){ return f.type !== 'Audiobook' && f.cover; })[0];
+    data.cover = frontFmt ? frontFmt.cover : (primary ? (primary.cover || pendingCover || null) : (pendingCover || null));
     // ARC info now lives per-format; mirror whichever format is actually
     // marked ARC (preferring the same priority order as primaryFormatFor)
     // onto the book level, so older code that still reads b.isARC/arcSource
@@ -4178,6 +4210,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     showFormError('');
     var b = id ? books.find(function(x){ return x.id === id; }) : (draft || null);
     var isReviewOnly = modalMode === 'reviewOnly';
+    document.getElementById('formModal').classList.toggle('fl-compact', isReviewOnly);
     document.getElementById('modalTitle').textContent = isReviewOnly ? 'Edit review' : (movingFromKindleId ? 'Move to Library' : ((id && b) ? 'Edit book' : (activeShelf === 'amazon' ? 'Add to Kindle' : 'Add a book')));
     document.getElementById('coreFields1').style.display = isReviewOnly ? 'none' : '';
     document.getElementById('coreFields2').style.display = isReviewOnly ? 'none' : '';
@@ -4201,6 +4234,11 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     document.getElementById('f_publishDate').value = b ? (b.publishDate || '') : '';
     document.getElementById('pubInfoToggle').open = !!(b && (b.isbn || b.totalPages || b.publishDate));
     pendingCover = b ? (b.cover || null) : null;
+    initialTopCover = pendingCover;
+    pendingBackCover = b ? (b.backCover || null) : null;
+    pendingAudioCover = b ? (vcAudio(b) || null) : null;
+    initialAudioCover = pendingAudioCover;
+    updateCoverExtraNote();
     document.getElementById('coverPreview').innerHTML = pendingCover ? '<img src="' + pendingCover + '" alt="">' : '<span class="ph">No cover</span>';
     document.getElementById('f_cover').value = '';
     selectedTropes = b && b.tropes ? b.tropes.slice() : [];
@@ -4245,6 +4283,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     document.getElementById('addAnotherFormatBtn').style.display = 'none';
   };
   document.getElementById('cancelBtn').onclick = closeModal;
+  document.getElementById('modalCloseX').onclick = closeModal;
   ['blurbToggle', 'pubInfoToggle'].forEach(function(id){
     var el = document.getElementById(id);
     el.addEventListener('toggle', function(){
@@ -4375,6 +4414,8 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       books.push(data);
     }
 
+    if(pendingBackCover) finalBook.backCover = pendingBackCover; else delete finalBook.backCover;
+    if(pendingAudioCover) finalBook.audiobookCover = pendingAudioCover; else delete finalBook.audiobookCover;
     saveBookRemote(finalBook);
     closeModal();
     render();
@@ -4696,11 +4737,15 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   // their trigger button highlighted whenever one of their items is the active view,
   // and auto-closes the menu once a destination is picked.
   var NAV_DROPDOWN_GROUPS = {
-    navBrowseDropdown: {trigger: 'navBrowseTrigger', items: ['navSeries', 'navPlatforms']},
+    navBrowseDropdown: {trigger: 'navBrowseTrigger', items: []},
     navProfileDropdown: {trigger: 'navProfileTrigger', items: ['navReader']}
   };
 
   function updateNavDropdownHighlights(){
+    var inLib = ['navLibrary', 'navSeries', 'navPlatforms'].indexOf(currentActiveNav) !== -1;
+    document.getElementById('navLibrary').classList.toggle('active', inLib);
+    document.getElementById('libSeg').style.display = inLib ? 'flex' : 'none';
+    document.getElementById('navAll').classList.toggle('active', currentActiveNav === 'navLibrary');
     Object.keys(NAV_DROPDOWN_GROUPS).forEach(function(groupId){
       var group = NAV_DROPDOWN_GROUPS[groupId];
       var isParentActive = group.items.indexOf(currentActiveNav) !== -1;
@@ -4734,6 +4779,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   });
 
   document.getElementById('navLibrary').onclick = function(){ switchView('navLibrary'); };
+  document.getElementById('navAll').onclick = function(){ switchView('navLibrary'); };
   document.getElementById('navSeries').onclick = function(){ switchView('navSeries'); };
   document.getElementById('navPlatforms').onclick = function(){ switchView('navPlatforms'); };
   document.getElementById('navReviews').onclick = function(){ switchView('navReviews'); };
@@ -5291,7 +5337,15 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(b.isARC && b.arcSource) left += vlRow('ARC source', escapeHtml(b.arcSource));
     left += stRow + buildLinksHtml(b);
 
-    var longBlurb = b.blurb && b.blurb.length > 520;
+    var reviewHtml = '';
+    if(bookHasAnyFinished(b) || b.review || b.rating){
+      var hasRev = !!(b.review && b.review.trim());
+      reviewHtml = '<h3 class="vl-h">Review</h3>' + (b.rating > 0 ? '<div style="margin-bottom:6px;">' + heartsHtml(b.rating, 16) + '</div>' : '') +
+        '<div class="vl-blurb">' + (hasRev ? escapeHtml(b.review) : '<span style="color:var(--muted);">No review yet.</span>') + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="small-btn" id="vlReviewEdit">' + (hasRev ? 'Edit review' : 'Write review') + '</button>' +
+        (hasRev ? '<button type="button" class="small-btn" id="vlReviewPage">View review page</button>' : '') + '</div>';
+    }
+    var longBlurb = false;
     var blurbHtml = b.blurb ? '<h3 class="vl-h">Full Blurb</h3><div class="vl-blurb' + (longBlurb ? ' clamp' : '') + '" id="vlBlurb">' + escapeHtml(b.blurb) + '</div>' + (longBlurb ? '<button type="button" class="lnk" id="vlMore">Read more</button>' : '') : '';
 
     var more = '';
@@ -5305,7 +5359,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     return '<div class="vl-body"><div class="vl-l">' + left + '</div><div class="vl-r">' +
       '<h2 class="vl-title">' + escapeHtml(b.title) + '</h2>' +
       (b.author ? '<p class="vl-author">by ' + escapeHtml(b.author) + '</p>' : '') +
-      seriesHtml + blurbHtml + moreHtml + buildAcceptMigrationHtml(b) + '</div></div>';
+      seriesHtml + blurbHtml + reviewHtml + moreHtml + buildAcceptMigrationHtml(b) + '</div></div>';
   }
 
   function canMoveBackToTbr(b){
@@ -5515,6 +5569,8 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var cv = t.closest('[data-cv]');
     if(cv){ openLightbox(b, cv.getAttribute('data-cv')); return; }
     if(t.closest('#vcEditBtn')){ openCoverMgr(b); return; }
+    if(t.closest('#vlReviewEdit')){ document.getElementById('viewOverlay').style.display = 'none'; openModal(b.id, 'reviewOnly'); return; }
+    if(t.closest('#vlReviewPage')){ document.getElementById('viewOverlay').style.display = 'none'; openReviewPage(b.id); return; }
     if(t.closest('#lnkPlus')){ showLinkForm(null); return; }
     var ed = t.closest('.lnk-ed'); if(ed){ showLinkForm(parseInt(ed.getAttribute('data-idx'), 10)); return; }
     var rm = t.closest('.lnk-rm'); if(rm){ removeCustomLink(parseInt(rm.getAttribute('data-idx'), 10)); return; }
@@ -5614,7 +5670,30 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     }
   });
   document.getElementById('cvMgrCancel').onclick = function(){ document.getElementById('cvMgrOverlay').style.display = 'none'; };
+  function updateCoverExtraNote(){
+    var el = document.getElementById('coverExtraNote');
+    if(!el) return;
+    var parts = [];
+    if(pendingBackCover) parts.push('back \u2713');
+    if(pendingAudioCover) parts.push('audiobook \u2713');
+    el.textContent = parts.join(' \u00b7 ');
+  }
+  document.getElementById('moreCoversBtn').onclick = function(){
+    cm = {id: null, draft: true, v: {front: pendingCover || '', back: pendingBackCover || '', audio: pendingAudioCover || ''}, src: {}};
+    ['front', 'back', 'audio'].forEach(function(k){ cm.src[k] = cm.v[k] ? (/^data:/.test(cm.v[k]) ? 'upload' : 'url') : ''; });
+    cmRender();
+    document.getElementById('cvMgrOverlay').style.display = 'flex';
+  };
   document.getElementById('cvMgrSave').onclick = function(){
+    if(cm.draft){
+      pendingCover = cm.v.front || null;
+      pendingBackCover = cm.v.back || null;
+      pendingAudioCover = cm.v.audio || null;
+      document.getElementById('coverPreview').innerHTML = pendingCover ? '<img src="' + pendingCover + '" alt="">' : '<span class="ph">No cover</span>';
+      updateCoverExtraNote();
+      document.getElementById('cvMgrOverlay').style.display = 'none';
+      return;
+    }
     var b = books.find(function(x){ return x.id === cm.id; });
     if(!b) return;
     var F = cm.v.front || '', K = cm.v.back || '', A = cm.v.audio || '';
@@ -5632,6 +5711,27 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(currentViewBookId === b.id) rerenderView(b);
     render();
   };
+
+  // Date started / finished only appear when a format's status makes them relevant
+  function updateDateRow(){
+    var row = document.getElementById('dateRow');
+    if(!row) return;
+    var st = document.getElementById('dateStartField'), fn = document.getElementById('dateFinishField');
+    if(document.body.classList.contains('kindle-form')){ row.style.display = ''; st.style.display = ''; fn.style.display = ''; return; }
+    syncFormatPanelStateFromDom();
+    var sts = checkedFormatTypes().map(function(t){ return (formatPanelState[t] || {}).status || 'want'; });
+    var showStart = sts.some(function(v){ return ['reading', 'finished', 'dnf', 'hold'].indexOf(v) !== -1; });
+    var showEnd = sts.some(function(v){ return v === 'finished' || v === 'dnf'; });
+    st.style.display = showStart ? '' : 'none';
+    fn.style.display = showEnd ? '' : 'none';
+    row.style.display = (showStart || showEnd) ? '' : 'none';
+  }
+  (function wireDateRow(){
+    var panels = document.getElementById('formatPanels');
+    panels.addEventListener('change', updateDateRow);
+    new MutationObserver(updateDateRow).observe(panels, {childList: true});
+    document.getElementById('formatCheckboxRow').addEventListener('change', function(){ setTimeout(updateDateRow, 0); });
+  })();
 
   function buildReviewPageHtml(b){
     var coverHtml = b.cover ? '<img src="' + b.cover + '" alt="">' : '<span class="ph">No cover</span>';
@@ -6256,6 +6356,7 @@ function annotationHref(b){
   if(b.rating > 0) q += '&rating=' + encodeURIComponent(b.rating);
   if(b.blurb) q += '&blurb=' + encodeURIComponent(String(b.blurb).slice(0, 1200));
   if(typeof b.amazonLink === 'string' && /^https?:\/\//i.test(b.amazonLink) && b.amazonLink.length < 500) q += '&amazon=' + encodeURIComponent(b.amazonLink);
+  q += '&bid=' + encodeURIComponent(b.id);
   return 'annotation-board.html?' + q;
 }
 function openBookView(id){
@@ -7271,43 +7372,102 @@ function openBookView(id){
     return '<div class="grid flat-shelf-grid">' + items + '</div>';
   }
 
-  function renderReviewsView(){
-    var outerWrap = document.getElementById('reviewsView');
-    if(!books.length){
-      outerWrap.innerHTML = '<div class="cal-empty-note">Your shelf is empty — add a book and it\'ll land here.</div>';
-      return;
-    }
-
-    var query = reviewsSearchTerm.trim().toLowerCase();
-    var searchedBooks = books.filter(function(b){
-      if(!query) return true;
-      var hay = [b.title, b.author, b.series, (b.tropes||[]).join(' '), b.review].join(' ').toLowerCase();
-      return hay.indexOf(query) !== -1;
+  // ===================== Annotations tab (replaces the old Reviews shelf) =====================
+  var annFilter = 'all', annSort = 'finished', annQuery = '';
+  var annView = 'shelf';
+  try{ annView = localStorage.getItem('annView') === 'grid' ? 'grid' : 'shelf'; }catch(e){}
+  var ANN_FILTERS = {all: 'All books', finished: 'Finished', needs: 'Needs review', reviewed: 'Reviewed', annotated: 'Annotated', unannotated: 'Not annotated'};
+  var ANN_SORTS = {finished: 'Recently finished', title: 'Title', rating: 'Rating: high to low', added: 'Recently added'};
+  var ANN_CMP = {
+    finished: function(a, b){ if(!a.dateFinished && !b.dateFinished) return 0; if(!a.dateFinished) return 1; if(!b.dateFinished) return -1; return b.dateFinished.localeCompare(a.dateFinished); },
+    title: function(a, b){ return (a.title || '').localeCompare(b.title || ''); },
+    rating: function(a, b){ return (b.rating || 0) - (a.rating || 0); },
+    added: function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); }
+  };
+  function annInfo(b){ var m = window.__annotatedMap; return m ? m[String(b.title || '').trim().toLowerCase()] : null; }
+  function annHasReview(b){ return !!(b.review && b.review.trim()); }
+  function annFiltered(){
+    var q = annQuery.trim().toLowerCase();
+    return books.filter(function(b){
+      if(q && [b.title, b.author, b.series, (b.tropes || []).join(' '), b.review].join(' ').toLowerCase().indexOf(q) === -1) return false;
+      var fin = bookHasAnyFinished(b), rev = annHasReview(b), an = !!annInfo(b);
+      if(annFilter === 'finished') return fin;
+      if(annFilter === 'needs') return fin && !rev;
+      if(annFilter === 'reviewed') return rev;
+      if(annFilter === 'annotated') return an;
+      if(annFilter === 'unannotated') return !an;
+      return true;
     });
-    var toolbarHtml = buildReviewsToolbarHtml();
+  }
+  function annCardHtml(b){
+    var cov = vcFront(b) || b.cover || '', info = annInfo(b), rev = annHasReview(b), fin = bookHasAnyFinished(b), badges = '';
+    if(fin) badges += rev ? '<span class="ann-badge ok">Reviewed</span>' : '<span class="ann-badge warn">Needs review</span>';
+    badges += info ? '<span class="ann-badge ok">\uD83D\uDCDD ' + (info.notes || 0) + ' notes</span>' : '<span class="ann-badge">Not annotated</span>';
+    return '<div class="ann-card" data-ann="' + escapeHtml(b.id) + '">' +
+      '<div class="ann-cov">' + (cov ? '<img loading="lazy" src="' + escapeHtml(cov) + '" alt="">' : '<span>' + escapeHtml(b.title || '') + '</span>') + '</div>' +
+      '<div class="ann-title">' + escapeHtml(b.title || 'Untitled') + '</div>' +
+      (b.author ? '<div class="ann-sub">' + escapeHtml(b.author) + '</div>' : '') +
+      (b.rating > 0 ? '<div class="ann-sub">' + heartsHtml(b.rating, 13) + '</div>' : '') +
+      '<div class="ann-badges">' + badges + '</div>' +
+      '<div class="ann-actions">' + (fin ? '<button type="button" class="small-btn" data-ann-act="review">' + (rev ? 'Review' : 'Write review') + '</button>' : '') +
+      '<a class="small-btn" href="' + escapeHtml(annotationHref(b)) + '">' + (info ? 'View annotation' : 'Annotate') + '</a></div></div>';
+  }
+  function annBodyHtml(){
+    var list = annFiltered().sort(ANN_CMP[annSort] || ANN_CMP.finished);
+    if(!list.length) return '<div class="cal-empty-note">' + (annQuery.trim() ? 'No books match that search.' : 'Nothing here yet.') + '</div>';
+    return '<div class="ann-grid">' + list.map(annCardHtml).join('') + '</div>';
+  }
+  function fillAnnBody(){
+    var el = document.getElementById('annBody');
+    if(!el) return;
+    if(annView === 'grid'){ el.innerHTML = annBodyHtml(); return; }
+    var list = annFiltered();
+    if(!list.length){ el.innerHTML = '<div class="cal-empty-note">' + (annQuery.trim() ? 'No books match that search.' : 'Nothing here yet.') + '</div>'; return; }
+    el.innerHTML = '';
+    renderShelfInto(el, list);
+    el.querySelectorAll('.shelf-book[data-book-id]').forEach(function(sb){
+      var bk = books.find(function(x){ return x.id === sb.getAttribute('data-book-id'); });
+      if(bk && annInfo(bk)) sb.classList.add('annotated');
+    });
+  }
+  function renderReviewsView(){
+    var wrap = document.getElementById('reviewsView');
+    if(!books.length){ wrap.innerHTML = '<div class="cal-empty-note">Your shelf is empty. Add a book and it will land here.</div>'; return; }
+    var fin = books.filter(bookHasAnyFinished).length, rev = books.filter(annHasReview).length, an = books.filter(function(b){ return !!annInfo(b); }).length;
+    function opts(map, cur){ return Object.keys(map).map(function(k){ return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + escapeHtml(map[k]) + '</option>'; }).join(''); }
+    wrap.innerHTML = '<div class="ann-top"><h2>Annotations</h2><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="ann-toggle"><button type="button" data-ann-view="shelf" class="' + (annView === 'shelf' ? 'on' : '') + '">Shelf</button><button type="button" data-ann-view="grid" class="' + (annView === 'grid' ? 'on' : '') + '">Grid</button></span><a class="annotate-link" href="annotation-board.html">Open annotation board \u2197</a></span></div>' +
+      '<p class="ann-stats">' + books.length + ' books \u00b7 ' + fin + ' finished \u00b7 ' + rev + ' reviewed \u00b7 ' + an + ' annotated</p>' +
+      '<div class="ann-bar"><input type="text" id="annSearch" class="ann-search" placeholder="Search titles, authors, tropes, reviews..." value="' + escapeHtml(annQuery) + '">' +
+      '<select id="annFilterSel">' + opts(ANN_FILTERS, annFilter) + '</select><select id="annSortSel"' + (annView === 'shelf' ? ' style="display:none;"' : '') + '>' + opts(ANN_SORTS, annSort) + '</select></div>' +
+      '<div id="annBody"></div>';
+    fillAnnBody();
+  }
+  (function wireAnnotationsTab(){
+    var v = document.getElementById('reviewsView');
+    function body(){ fillAnnBody(); }
+    v.addEventListener('input', function(e){ if(e.target.id === 'annSearch'){ annQuery = e.target.value; body(); } });
+    v.addEventListener('change', function(e){
+      if(e.target.id === 'annFilterSel'){ annFilter = e.target.value; body(); }
+      if(e.target.id === 'annSortSel'){ annSort = e.target.value; body(); }
+    });
+    v.addEventListener('click', function(e){
+      var tg = e.target.closest('[data-ann-view]');
+      if(tg){ annView = tg.getAttribute('data-ann-view'); try{ localStorage.setItem('annView', annView); }catch(err){} renderReviewsView(); return; }
+      var card = e.target.closest('.ann-card'); if(!card) return;
+      var id = card.getAttribute('data-ann');
+      var act = e.target.closest('[data-ann-act]');
+      if(act){
+        var b = books.find(function(x){ return x.id === id; });
+        if(b && annHasReview(b)) openReviewPage(id); else openModal(id, 'reviewOnly');
+        return;
+      }
+      if(e.target.closest('a')) return;
+      openViewModal(id);
+    });
+  })();
 
-    if(query && !searchedBooks.length){
-      outerWrap.innerHTML = toolbarHtml + '<div class="cal-empty-note">No books match "' + escapeHtml(reviewsSearchTerm) + '".</div>';
-      wireReviewsToolbarHandlers();
-      return;
-    }
-
-    // A sort turns the shelf into one flat, sorted grid (with a small
-    // status tag per book so status is still visible) instead of the
-    // usual series/status piles — see the Option A mockup this was based on.
-    if(reviewsSortKey){
-      outerWrap.innerHTML = toolbarHtml + buildFlatSortedShelfHtml(searchedBooks);
-      wireReviewsToolbarHandlers();
-      return;
-    }
-
-    outerWrap.innerHTML = toolbarHtml + '<div id="reviewsShelfContent"></div>';
-    wireReviewsToolbarHandlers();
-    var wrap = document.getElementById('reviewsShelfContent');
-
-    // Requested books (applied for / not out yet) haven't arrived, so they
-    // never join the main shelf clusters — they get their own small shelf
-    // off to the side, rendered after the main bookcase.
+  // The original bookcase: series clusters, TBR / DNF piles and the requested mini-shelf.
+  function renderShelfInto(wrap, searchedBooks){
     var requestedBooks = searchedBooks.filter(function(b){ return b.status === 'requested'; });
     var reviewed = searchedBooks.filter(function(b){ return b.status !== 'requested'; });
 
@@ -7570,14 +7730,14 @@ function openBookView(id){
   window.addEventListener('resize', function(){
     if(typeof currentActiveNav !== 'undefined' && currentActiveNav !== 'navReviews') return;
     clearTimeout(reviewsResizeTimer);
-    reviewsResizeTimer = setTimeout(renderReviewsView, 150);
+    /* the combined Annotations tab re-flows on its own */
   });
 
   document.getElementById('reviewsView').addEventListener('click', function(e){
     var item = e.target.closest('.shelf-book');
     if(!item) return;
     var id = item.getAttribute('data-book-id');
-    if(id) openReviewPage(id);
+    if(id) openViewModal(id);
   });
 
   function pad2(n){ return n < 10 ? '0' + n : '' + n; }

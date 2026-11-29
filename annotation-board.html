@@ -295,7 +295,7 @@ const cur=()=>S.pages[S.pi],nid=()=>Math.max(0,...cur().map(i=>i.id))+1,get=id=>
 
 // ---- history + saving ----
 const H={a:[],i:-1,busy:false},SRC=new Map(),SRCI=[];let t,warned=0,pending=false,dirtyMd=false,touched=false;
-const shot=()=>JSON.stringify({p:S.pages,c:S.cover,i:S.info,s:S.ps||[],pi:S.pi},(k,v)=>{if((k=="src"||k=="spineImg")&&typeof v=="string"&&v.length>200){let n=SRC.get(v);if(n==null){n=SRCI.length;SRCI.push(v);SRC.set(v,n)}return"@@"+n}return v});
+const shot=()=>JSON.stringify({p:S.pages,c:S.cover,i:S.info,s:S.ps||[],pi:S.pi},(k,v)=>{if((k=="src"||k=="spineImg"||k=="front"||k=="back")&&typeof v=="string"&&v.length>200){let n=SRC.get(v);if(n==null){n=SRCI.length;SRCI.push(v);SRC.set(v,n)}return"@@"+n}return v});
 const unshot=j=>JSON.parse(j,(k,v)=>typeof v=="string"&&v.startsWith("@@")?SRCI[+v.slice(2)]:v);
 function hist(){if(H.busy)return;const j=shot();if(H.a[H.i]===j)return;H.a=H.a.slice(0,H.i+1);H.a.push(j);if(H.a.length>60)H.a.shift();H.i=H.a.length-1;uiHist()}
 function uiHist(){$("#undo").disabled=H.i<=0;$("#redo").disabled=H.i>=H.a.length-1}
@@ -903,6 +903,11 @@ $("#hlFile").onchange=async e=>{
   hlDialog(books)
  }catch(err){alert(/\.pdf$/i.test(f.name)?"I couldn’t read that PDF. If it’s a scanned image, it has no text to import. "+(err&&err.message&&/load/i.test(err.message)?"The PDF reader didn’t load; check your connection.":""):"I couldn’t read that file.")}};
 window.__bd={get KEY(){return KEY},get S(){return S},get fresh(){return fresh},get touched(){return touched},BOOK,flush(){if(pending){clearTimeout(t);persist()}}};
+/* library covers: replace the board's front/back only if it is empty, was itself taken from the library, or came from the link param */
+window.__bd.applyLib=function(L){const c=S.cover,hs=v=>v.length+":"+v.slice(-40);let ch=false;
+ for(const[k,mk]of[["front","_lf"],["back","_lb"]]){const v=L[k]||"";if(!v)continue;
+  if(!c[k]||c[mk]===hs(c[k])||(k=="front"&&c[k]===P.get("cover"))){if(c[k]!==v){c[k]=v;ch=true}if(c[mk]!==hs(v)){c[mk]=hs(v);ch=true}}}
+ if(!ch)return;refreshCover();syncCover();if(!fresh||touched)persist()};
 </script>
 <script type="module">
 /* ---- Cloud sync: same Firebase project + Google sign-in as index.html ----
@@ -959,7 +964,7 @@ async function sync(){
    if(take){
     const json=await pull(h);
     try{localStorage.setItem(B.KEY,json)}catch(e){throw new Error("browser storage is full, can’t load the cloud copy here")}
-    location.reload();return}
+    location.reload();return"reload"}
    S._ts=Math.max(Date.now(),h.ts+1);try{localStorage.setItem(B.KEY,JSON.stringify(S))}catch(e){}
    ready=true;await push();return}
   ready=true;
@@ -977,7 +982,8 @@ const isHttp=u=>typeof u==="string"&&/^https?:\/\//i.test(u)&&u.length<1500;
 const isRead=b=>b.status==="finished"||(b.formats||[]).some(f=>f&&f.status==="finished");
 const isDnf=b=>!isRead(b)&&(b.status==="dnf"||(b.formats||[]).some(f=>f&&f.status==="dnf"));
 const insts=b=>b.formats&&b.formats.length?b.formats:(b.format?[{ownership:b.ownership,isARC:!!b.isARC,arcSource:b.arcSource,cover:b.cover}]:[]);
-function coverOf(b,any){const c=[b.cover].concat(insts(b).map(f=>f&&f.cover)).filter(x=>typeof x==="string"&&x);return c.find(isHttp)||(any?c[0]:"")||""}
+const frontOf=b=>{const f=b.formats||[],au=b.audiobookCover||((f.find(x=>x.type==="Audiobook"&&x.cover)||{}).cover)||"";let c="";f.forEach(x=>{if(!c&&x.type!=="Audiobook"&&x.cover)c=x.cover});if(!c&&b.cover&&b.cover!==au)c=b.cover;return c};
+function coverOf(b,any){const fo=frontOf(b);if(isHttp(fo)||(any&&fo))return fo;const c=[b.cover].concat(insts(b).map(f=>f&&f.cover)).filter(x=>typeof x==="string"&&x);return c.find(isHttp)||(any?c[0]:"")||""}
 function handleFor(name){const info=dash.auth[name];if(!info||!info.socials||!info.socials.length)return"";
  const pref=["instagram","tiktok","threads","twitter","facebook"];let pick=null;
  for(let i=0;i<pref.length&&!pick;i++)pick=info.socials.find(x=>(x.label||"").toLowerCase().includes(pref[i])||(x.url||"").toLowerCase().includes(pref[i]));
@@ -995,6 +1001,7 @@ function bookHref(b){let q="book="+enc(b.title||"");
  else if(b.shelf==="amazon")src="Purchased";else if(is.some(f=>f&&f.ownership==="Borrowed"))src="Borrowed";else if(is.some(f=>f&&f.ownership==="Owned"))src="Purchased";
  if(src)q+="&source="+enc(src);
  const h=handleFor(b.author||"");if(h)q+="&handle="+enc(h);
+ if(b.id)q+="&bid="+enc(b.id);
  if(b.rating>0)q+="&rating="+enc(b.rating);
  if(b.blurb)q+="&blurb="+enc(String(b.blurb).slice(0,1200));
  if(isHttp(b.amazonLink)&&b.amazonLink.length<500)q+="&amazon="+enc(b.amazonLink);
@@ -1052,8 +1059,17 @@ async function dashLoad(){
   dash.auth=(ms&&ms.exists()&&ms.data().authorLinks)||{};dash.state="ok"
  }catch(e){console.error("dashboard:",e);dash.state="err";dash.err=e}
  drawShell()}
+/* pull this book's front + back cover from the library (same Firebase account) */
+async function pullLib(){
+ if(!uid||!B.BOOK)return;
+ try{
+  const bid=new URLSearchParams(location.search).get("bid");let b=null;
+  if(bid){const sn=await getDoc(doc(db,"users",uid,"books",bid));if(sn.exists())b=sn.data()}
+  if(!b){const all=await getDocs(collection(db,"users",uid,"books")),k=key(B.BOOK);all.forEach(d=>{const x=d.data();if(!b&&key(x.title)===k)b=x})}
+  if(b)B.applyLib({front:frontOf(b),back:b.backCover||""})
+ }catch(e){console.error("library covers:",e)}}
 if(!B.BOOK)drawShell();
-onAuthStateChanged(auth,u=>{uid=u?u.uid:null;ready=false;if(!B.BOOK){dash.signed=!!u;if(u)dashLoad();else{dash.state="out";drawShell()}return}if(u)sync();else ui("out","☁ Sign in to sync","Sign in with the same Google account as your library to save notes to the cloud")});
+onAuthStateChanged(auth,u=>{uid=u?u.uid:null;ready=false;if(!B.BOOK){dash.signed=!!u;if(u)dashLoad();else{dash.state="out";drawShell()}return}if(u)sync().then(r=>{if(r!=="reload")pullLib()});else ui("out","☁ Sign in to sync","Sign in with the same Google account as your library to save notes to the cloud")});
 const flushNow=()=>{if(document.visibilityState==="hidden"&&uid&&ready&&qt)push()};
 document.addEventListener("visibilitychange",flushNow);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!uid)return;if(!B.BOOK){if(dash.state==="ok")dashLoad();return}if(ready&&!busy&&!qt)sync()});addEventListener("pagehide",flushNow);
