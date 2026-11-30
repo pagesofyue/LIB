@@ -5710,7 +5710,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   function cmRender(){
     var keep = {};
     ['front', 'back', 'audio'].forEach(function(k){ var el = document.getElementById('cmUrl_' + k); if(el) keep[k] = el.value; });
-    document.getElementById('cvMgrBody').innerHTML = cmSection('front', 'Front cover', true, false) + cmSection('back', 'Back cover', false, false) + (cm.audioOk ? cmSection('audio', 'Audiobook cover (square)', false, true) : '<div class="cm-sec"><div class="cm-h">Audiobook cover <em>(not available)</em></div><p class="hint" style="margin:0;">Tick Audiobook under Formats first. The audiobook cover only shows for books that have that format.</p></div>');
+    document.getElementById('cvMgrBody').innerHTML = cmSection('front', 'Front cover', true, false) + cmSection('back', 'Back cover', false, false) + cmSection('audio', 'Audiobook cover (square)', false, true) + (cm.audioOk ? '' : '<p class="hint" style="margin:6px 0 0;">Saved with the book, but it only shows once Audiobook is ticked under Formats.</p>');
       ['front', 'back', 'audio'].forEach(function(k){ var el = document.getElementById('cmUrl_' + k); if(el && keep[k]) el.value = keep[k]; });
   }
   function openCoverMgr(b){
@@ -5775,7 +5775,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(!el) return;
     var parts = [];
     if(pendingBackCover) parts.push('back \u2713');
-    if(pendingAudioCover && checkedFormatTypes().indexOf('Audiobook') !== -1) parts.push('audiobook \u2713');
+    if(pendingAudioCover) parts.push(checkedFormatTypes().indexOf('Audiobook') !== -1 ? 'audiobook \u2713' : 'audiobook saved (hidden until Audiobook is ticked)');
     el.textContent = parts.join(' \u00b7 ');
   }
   document.getElementById('moreCoversBtn').onclick = function(){
