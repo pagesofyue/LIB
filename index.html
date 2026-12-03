@@ -3603,29 +3603,23 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   // Amazon's size suffix (._SY466_) is stripped. If the host allows it the image is saved
   // compressed like an uploaded cover; if not, the link itself is kept and shown as-is.
   var LINK_HELP = 'Paste a direct image link (right-click the cover, then Copy image address). Amazon image links work.';
-  function coverFromUrl(raw){
+  // A cover link is kept as the link itself, so it stays full quality (only uploads are compressed).
+  // We just check that the picture really loads. Amazon-style size suffixes (._SX300_.jpg) are dropped to get the full-size image.
+  function keepCoverLink(raw){
     return new Promise(function(resolve){
-      var url = (raw || '').trim();
-      if(!/^https?:\/\//i.test(url)){ resolve(null); return; }
-      url = url.replace(/\._[^\/.]*_\.(jpg|jpeg|png|webp)(\?.*)?$/i, '.$1');
-      var img = new Image(); img.crossOrigin = 'anonymous';
-      img.onload = function(){
-        try{
-          var sc = Math.min(1, 200 / img.width), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
-          var c = document.createElement('canvas'); c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(c.toDataURL('image/jpeg', 0.82));
-        }catch(e){ resolve(url); }
-      };
-      img.onerror = function(){
-        var plain = new Image();
-        plain.onload = function(){ resolve(url); };
-        plain.onerror = function(){ resolve(null); };
-        plain.src = url;
-      };
-      img.src = url;
+      var original = (raw || '').trim();
+      if(!/^https?:\/\//i.test(original)){ resolve(null); return; }
+      var full = original.replace(/\._[^\/.]*_\.(jpg|jpeg|png|webp)(\?.*)?$/i, '.$1');
+      function tryUrl(u, next){
+        var im = new Image();
+        im.onload = function(){ resolve(u); };
+        im.onerror = function(){ if(next) tryUrl(next, null); else resolve(null); };
+        im.src = u;
+      }
+      tryUrl(full, full !== original ? original : null);
     });
   }
+  function coverFromUrl(raw){ return keepCoverLink(raw); }
   document.getElementById('coverLinkBtn').onclick = function(){
     var u = window.prompt(LINK_HELP); if(!u) return;
     coverFromUrl(u).then(function(d){
@@ -5680,23 +5674,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 
   // cover management: front (required), back, audiobook; upload OR link for each
   var cm = {id: null, v: {}, src: {}};
-  function cmFromUrl(raw){
-    return new Promise(function(res){
-      var url = (raw || '').trim();
-      if(!/^https?:\/\//i.test(url)){ res(null); return; }
-      var img = new Image(); img.crossOrigin = 'anonymous';
-      img.onload = function(){
-        try{
-          var sc = Math.min(1, 360 / img.width), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
-          var c = document.createElement('canvas'); c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          res(c.toDataURL('image/jpeg', 0.85));
-        }catch(err){ res(url); }
-      };
-      img.onerror = function(){ var p = new Image(); p.onload = function(){ res(url); }; p.onerror = function(){ res(null); }; p.src = url; };
-      img.src = url;
-    });
-  }
+  function cmFromUrl(raw){ return keepCoverLink(raw); }
   function cmSection(k, label, req, square){
     var v = cm.v[k];
     return '<div class="cm-sec"><div class="cm-h">' + label + ' <em>(' + (req ? 'Required' : 'Optional') + ')</em></div><div class="cm-row">' +
@@ -5724,7 +5702,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(cm.v[k] && cm.src[k] && cm.src[k] !== how && !window.confirm('This cover already has ' + (cm.src[k] === 'upload' ? 'an uploaded image' : 'an image from a link') + '. Replace it with the ' + (how === 'upload' ? 'uploaded image' : 'link') + '?')) return;
     var typed = document.getElementById('cmUrl_' + k); if(typed && how === 'url') typed.value = '';
     cm.v[k] = val; cm.src[k] = how; cmRender();
-    if(how === 'url' && !/^data:/.test(val)) cmNote("That site doesn't allow copying its images, so this one is kept as a link. It shows fine in the app, but it may come out blank in the annotation board's PDF or image exports. Upload the image instead to be safe.");
+    if(how === 'url') cmNote("Kept as a link, so it stays full quality. If a PDF or image export ever shows it blank, that site blocks copying: upload that one instead.");
   }
   document.getElementById('cvMgrBody').addEventListener('change', function(e){
     var inp = e.target; if(inp.getAttribute('data-cm') !== 'file' || !inp.files[0]) return;

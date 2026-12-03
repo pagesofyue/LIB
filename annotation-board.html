@@ -350,14 +350,14 @@ const inkOf=h=>{const n=parseInt((h||"#3f2d66").slice(1),16);return((n>>16)*299+
 function buildCover(){
  const c=S.cover,L=div("cvr"),T=c.title||bookName(),idx=/^\d+$/.test(c.idx)?roman(+c.idx):c.idx||"",wr=!!c.wrap;
  const ink=h=>inkOf(h);
- const img=(u,ph,k)=>{const i=new Image();i.src=u;i.alt="";i.draggable=false;i.dataset.k=k;fitImg(i,(c.adj||{})[k]);if(ph)i.onload=()=>ph.style.visibility="hidden";i.onerror=()=>i.remove();return i};
+ const img=(u,ph,k)=>{const i=new Image();let cors=/^https?:/i.test(u);if(cors)i.crossOrigin="anonymous";i.src=u;i.alt="";i.draggable=false;i.dataset.k=k;fitImg(i,(c.adj||{})[k]);if(ph)i.onload=()=>ph.style.visibility="hidden";i.onerror=()=>{if(cors){cors=false;i.removeAttribute("crossorigin");i.src=u}else i.remove()};return i};
  const full=div("cp"),back=div("cp"),sp=div("cp spine"),fr=div("cp"),pb=div("ph s"),pf=div("ph");
  full.style.cssText=`left:0;width:${CW}px;background:transparent`;if(wr)full.append(img(c.wrap,null,"wrap"));
  back.style.cssText="left:0;width:730px"+(wr?";background:transparent":"");fr.style.cssText="left:854px;width:730px"+(wr?";background:transparent":"");
  sp.style.cssText=`left:730px;width:124px;color:${c.spineInk||(c.spineImg?"#fff":ink(c.spine))}`+(c.spineImg?"":wr&&c.spineClear?";background:transparent":`;background:${c.spine||"#3f2d66"}`);
  if(!wr){pb.textContent="back cover";back.append(pb);const b=document.createElement("b"),i2=document.createElement("i");b.textContent=T;i2.textContent=c.author||"";pf.append(b,i2);fr.append(pf)}
  if(c.back)back.append(img(c.back,wr?null:pb,"back"));if(c.front)fr.append(img(c.front,wr?null:pf,"front"));
- if(c.audio&&!c.audioOff){const au=div("aud"),ai=new Image();ai.src=c.audio;ai.alt="";ai.draggable=false;ai.onerror=()=>au.remove();au.append(ai);fr.append(au)}
+ if(c.audio&&!c.audioOff){const au=div("aud"),ai=new Image();if(/^https?:/i.test(c.audio))ai.crossOrigin="anonymous";ai.src=c.audio;ai.alt="";ai.draggable=false;ai.onerror=()=>{if(ai.crossOrigin){ai.removeAttribute("crossorigin");ai.src=c.audio}else au.remove()};au.append(ai);fr.append(au)}
  const sw=div("spw"),st=div("st"),si=div("si");st.textContent=T;si.textContent=idx;
  const sf=FMAP[c.spineFont];if(sf){st.style.fontFamily=sf;if(!BOLDOK.has(c.spineFont))st.style.fontWeight="400"}
  if(c.spineImg){sp.classList.add("img");sp.append(img(c.spineImg,null,"spine"))}
