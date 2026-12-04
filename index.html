@@ -1038,6 +1038,18 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 .card-top{gap:16px;}
 .card-info{min-height:168px;}
 @media(max-width:520px){.cc-front,.card .cover-thumb{width:96px;height:144px;}.cc-audio{width:62px;height:62px;}.cc-audio.solo{width:96px;height:96px;}.card-info{min-height:144px;}}
+/* ---- download icon, Annotations cards ---- */
+.dl-ico{display:inline-flex;flex:none;align-items:center;line-height:0;color:var(--accent-deep);opacity:.85;padding:3px;border-radius:6px;text-decoration:none;}
+.dl-ico:hover{opacity:1;background:var(--card-hover);}
+.card-titlerow{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 6px;}
+.card-titlerow h3{flex:1 1 auto;min-width:0;margin:0;}
+.vl-titlerow{display:flex;align-items:center;gap:12px;margin:0 0 4px;}
+.vl-titlerow .vl-title{margin:0;}
+.k-title .dl-ico,.ann-title .dl-ico{margin-left:6px;vertical-align:middle;}
+.ann-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;}
+.ann-actions .small-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:7px 8px;font-size:12.5px;}
+@media(min-width:640px){.ann-grid{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));}}
+@media(max-width:640px){.ann-actions{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -1312,6 +1324,10 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
           <label>Book #</label>
           <input type="number" id="f_seriesNum" min="0" step="0.5" placeholder="1">
         </div>
+      </div>
+      <div class="field" id="field-download">
+        <label for="f_download">Download link <span style="font-weight:normal;color:var(--muted);">(optional · a website, Google Drive, etc.)</span></label>
+        <input type="url" id="f_download" placeholder="https://...">
       </div>
       <div class="field" id="field-blurb">
         <details class="panel-toggle" id="blurbToggle">
@@ -2916,7 +2932,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       dupBadgeHtml +
       '<div class="card-top">' +
         '<div class="cover-col cc">' + ribbonHtml + cardCoversHtml(b, coverHtml) + '</div>' +
-        '<div class="card-info"><h3>' + escapeHtml(b.title) + '</h3>' +
+        '<div class="card-info"><div class="card-titlerow"><h3>' + escapeHtml(b.title) + '</h3>' + dlIconHtml(b, 16) + '</div>' +
         (b.author ? '<p class="byline">' + escapeHtml(b.author) + '</p>' : '') +
         seriesHtml + kindleHtml + arcSourceHtml + pagesHtml + ratingHtml + '</div>' +
         stampColHtml +
@@ -3088,7 +3104,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     var noted = window.__annotated && window.__annotated.has(String(b.title || '').trim().toLowerCase());
     return '<div class="k-tile" data-id="' + escapeHtml(b.id) + '">' +
       '<div class="k-cov">' + (cov ? '<img loading="lazy" src="' + escapeHtml(cov) + '" alt="">' : '<span>' + escapeHtml(b.title || '') + '</span>') + '</div>' +
-      '<div class="k-info"><div class="k-title">' + escapeHtml(b.title || 'Untitled') + '</div>' +
+      '<div class="k-info"><div class="k-title">' + escapeHtml(b.title || 'Untitled') + dlIconHtml(b, 14) + '</div>' +
       (b.author ? '<div class="k-sub">' + escapeHtml(b.author) + '</div>' : '') +
       (meta.length ? '<div class="k-sub">' + meta.join(' \u00b7 ') + '</div>' : '') +
       (noted ? '<a class="k-note" href="' + escapeHtml(annotationHref(b)) + '" title="View annotation">\uD83D\uDCDD</a>' : '') +
@@ -4269,6 +4285,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     refreshAuthorOptions();
     document.getElementById('f_series').value = b ? b.series || '' : '';
     document.getElementById('f_seriesNum').value = b && (b.seriesNumber || b.seriesNumber === 0) ? b.seriesNumber : '';
+    document.getElementById('f_download').value = (b && b.downloadLink) || '';
     document.getElementById('f_dateStarted').value = b ? b.dateStarted || '' : '';
     document.getElementById('f_dateFinished').value = b ? b.dateFinished || '' : '';
     renderGenreSelect(b ? b.genre || '' : '');
@@ -4404,8 +4421,11 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     dupOverride = false;
     showFormError('');
 
+    var downloadVal = document.getElementById('f_download').value.trim();
+    if(downloadVal && !/^https?:\/\//i.test(downloadVal)) downloadVal = 'https://' + downloadVal;
     var data = {
       title: title,
+      downloadLink: downloadVal,
       author: authorVal,
       series: document.getElementById('f_series').value.trim(),
       seriesNumber: document.getElementById('f_seriesNum').value ? Number(document.getElementById('f_seriesNum').value) : null,
@@ -4462,6 +4482,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       books.push(data);
     }
 
+    if(!finalBook.downloadLink) delete finalBook.downloadLink;
     if(pendingBackCover) finalBook.backCover = pendingBackCover; else delete finalBook.backCover;
     if(pendingAudioCover) finalBook.audiobookCover = pendingAudioCover; else delete finalBook.audiobookCover;
     saveBookRemote(finalBook);
@@ -5367,6 +5388,14 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   }
   var VL_ICONS = {'star': '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.100 1 5.800L12 16.8 6.8 19.600l1-5.800L3.500 9.700l5.900-.8z"/>', 'tag': '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>', 'heart': '<path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.5 1.1 5.4 3.2C13.9 6.1 15.4 5 17.4 5c3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/>', 'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3-5.5 6.5-5.5s6 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.300 3.5 5.2"/>', 'check': '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>', 'link': '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>', 'layers': '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>', 'book': '<path d="M12 6.5C10.5 5.300 8.300 4.700 5 4.700v13.6c3.300 0 5.5.6 7 1.8 1.5-1.2 3.700-1.8 7-1.8V4.700c-3.300 0-5.5.6-7 1.8z"/><path d="M12 6.5v13.6"/>', 'spark': '<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 17v4M17 19h4"/>', 'headphones': '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>', 'ext': '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 'pencil': '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>'};
   function vlIcon(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (VL_ICONS[n] || '') + '</svg>'; }
+  // small download icon beside a book's name (no label); only when the book has a download link
+  function dlIconHtml(b, size){
+    var u = b && b.downloadLink;
+    if(!u || !/^https?:\/\//i.test(u)) return '';
+    size = size || 16;
+    return '<a class="dl-ico" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer" title="Download" aria-label="Download" onclick="event.stopPropagation()">' +
+      '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></a>';
+  }
   function vlRow(label, html, icon, cls){ return '<div class="vl-row">' + (icon ? '<span class="ic">' + vlIcon(icon) + '</span>' : '') + '<span class="dl">' + label + '</span><span class="dv' + (cls ? ' ' + cls : '') + '">' + html + '</span></div>'; }
 
   function buildViewHtml(b){
@@ -5417,7 +5446,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 
     var seriesHtml = b.series ? '<p class="vl-series">' + vlIcon('layers') + '<span>' + escapeHtml(b.series) + ((b.seriesNumber || b.seriesNumber === 0) ? ' &nbsp;|&nbsp; Book ' + escapeHtml(String(b.seriesNumber)) : '') + '</span></p>' : '';
     return '<div class="vl-body"><div class="vl-l">' + left + '</div><div class="vl-r">' +
-      '<h2 class="vl-title">' + escapeHtml(b.title) + '</h2>' +
+      '<div class="vl-titlerow"><h2 class="vl-title">' + escapeHtml(b.title) + '</h2>' + dlIconHtml(b, 24) + '</div>' +
       (b.author ? '<p class="vl-author">by ' + escapeHtml(b.author) + '</p>' : '') +
       seriesHtml + blurbHtml + reviewHtml + availHtml + moreHtml + buildAcceptMigrationHtml(b) + '</div></div>';
   }
@@ -7431,15 +7460,15 @@ function openBookView(id){
   function annCardHtml(b){
     var cov = vcFront(b) || b.cover || '', info = annInfo(b), rev = annHasReview(b), fin = bookHasAnyFinished(b), badges = '';
     if(fin) badges += rev ? '<span class="ann-badge ok">Reviewed</span>' : '<span class="ann-badge warn">Needs review</span>';
-    badges += info ? '<span class="ann-badge ok">\uD83D\uDCDD ' + (info.notes || 0) + ' notes</span>' : '<span class="ann-badge">Not annotated</span>';
+    badges += info ? '<span class="ann-badge ok">\uD83D\uDCDD Annotated</span>' : '<span class="ann-badge">Not annotated</span>';
     return '<div class="ann-card" data-ann="' + escapeHtml(b.id) + '">' +
       '<div class="ann-cov">' + (cov ? '<img loading="lazy" src="' + escapeHtml(cov) + '" alt="">' : '<span>' + escapeHtml(b.title || '') + '</span>') + '</div>' +
-      '<div class="ann-title">' + escapeHtml(b.title || 'Untitled') + '</div>' +
+      '<div class="ann-title">' + escapeHtml(b.title || 'Untitled') + dlIconHtml(b, 14) + '</div>' +
       (b.author ? '<div class="ann-sub">' + escapeHtml(b.author) + '</div>' : '') +
       (b.rating > 0 ? '<div class="ann-sub">' + heartsHtml(b.rating, 13) + '</div>' : '') +
       '<div class="ann-badges">' + badges + '</div>' +
-      '<div class="ann-actions">' + (fin ? '<button type="button" class="small-btn" data-ann-act="review">' + (rev ? 'Review' : 'Write review') + '</button>' : '') +
-      '<a class="small-btn" href="' + escapeHtml(annotationHref(b)) + '">' + (info ? 'View annotation' : 'Annotate') + '</a></div></div>';
+      '<div class="ann-actions">' + (fin ? '<button type="button" class="small-btn" data-ann-act="review">' + (rev ? 'Review' : 'Add Review') + '</button>' : '') +
+      '<a class="small-btn" href="' + escapeHtml(annotationHref(b)) + '">' + (info ? 'Annotation' : 'Add Annotation') + '</a></div></div>';
   }
   function annBodyHtml(){
     var list = annFiltered().sort(ANN_CMP[annSort] || ANN_CMP.finished);

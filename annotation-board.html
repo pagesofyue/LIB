@@ -16,6 +16,7 @@ h1{font-family:'Special Elite',monospace;font-weight:400;font-size:26px;margin:0
 #back:hover{text-decoration:underline}
 #cloud{float:right;margin-top:2px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 11px;font:600 12px system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer;opacity:.9}
 #cloud[data-s="ok"]{color:var(--acc);border-color:var(--acc)}#cloud[data-s="err"]{color:#c0504d;border-color:#c0504d}#cloud[data-s="busy"]{opacity:.65}
+#cloudWarn{position:sticky;top:0;z-index:30;background:#fff3cd;color:#5a4300;border-bottom:1px solid #e0c36a;padding:9px 14px;font:600 13px system-ui,sans-serif;text-align:center}#cloudWarn[hidden]{display:none}#cloudWarn button{margin-left:8px;border:1px solid #5a4300;background:transparent;color:#5a4300;border-radius:999px;padding:4px 12px;font:600 12px system-ui,sans-serif;cursor:pointer}
 .cp .aud{position:absolute;right:34px;bottom:34px;width:230px;height:230px;border:6px solid #fff;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.35)}.cp .aud img{position:static;width:100%;height:100%;object-fit:contain}
 /* ---- Annotations dashboard (shown when no ?book= is given) ---- */
 body.dash>*:not(#dash):not(script){display:none!important}
@@ -180,6 +181,7 @@ textarea{font:inherit;font-size:14px;width:100%;color:var(--fg);background:var(-
 <body>
 <script>if(!new URLSearchParams(location.search).get("book"))document.body.classList.add("dash")</script>
 <div id="dash"></div>
+<div id="cloudWarn" hidden><span>Not signed in: your notes are only saved on this device.</span> <button type="button" id="cloudWarnBtn">Sign in to save to the cloud</button></div>
 <header><button id="cloud" type="button" data-s="busy" title="Cloud sync">☁ Connecting…</button><a id="back" href="index.html">← Back to index</a><h1 id="bk">pahina ni yue</h1></header>
 
 <div class="bar" role="toolbar">
@@ -272,13 +274,9 @@ function fillFonts(sl,first){sl.innerHTML="";if(first)sl.add(new Option(first,""
 
 // ---- state ----
 let S,sel=null,scale=1,adj=false,fresh=false;
-const start={bg:"grid",paper:0,font:"Special Elite",cur:1,items:[
- {id:1,type:"text",x:50,y:40,w:560,rot:0,size:26,text:"After the Fireworks – my notes",hl:null},
- {id:2,type:"note",variant:"quote",tag:"Ch. 4 · p. 55",x:60,y:130,w:320,rot:-2,size:18,color:"#fff3a3",dark:0,text:"There’s a difference between somebody looking at you and somebody actually noticing you."},
- {id:3,type:"note",x:440,y:170,w:290,rot:2,size:18,color:"#e5d8f8",dark:0,text:"Loved that the main characters have normal jobs. So relatable!"},
- {id:4,type:"text",x:60,y:470,w:640,rot:0,size:20,text:"Pacing was lovely – nobody falls in love in a day. The slow mornings did the work.",hl:null}]};
+const start={bg:"grid",paper:0,font:"Special Elite",cur:1,items:[]};
 try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
-if(!S||!(S.items||S.pages)){fresh=true;S=JSON.parse(JSON.stringify(start));if(BOOK)S.items[0].text=BOOK+" – my notes"}
+if(!S||!(S.items||S.pages)){fresh=true;S=JSON.parse(JSON.stringify(start))}
 if(!S.pages){S.pages=[S.items||[]];delete S.items}
 const newCover=()=>({title:"",author:"",series:"",idx:"",front:"",back:"",spine:"#3f2d66"});
 const newInfo=()=>({handle:"",rating:0,genre:"",tropes:"",source:"",arc:"",blurb:"",links:[{l:"pagesofyue",u:""},{l:"Goodreads",u:""},{l:"Amazon",u:""},{l:"BookBub",u:""}]});
@@ -923,11 +921,11 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCFhXW0y0lEpgpE1bPzM1D7-X5-e3VTEzU",authDomain:"lunaria-app-21a35.firebaseapp.com",projectId:"lunaria-app-21a35",storageBucket:"lunaria-app-21a35.firebasestorage.app",messagingSenderId:"29627980624",appId:"1:29627980624:web:f41033674613f5c3c46a55",measurementId:"G-L1682GCGL4"});
 const auth=getAuth(app),db=getFirestore(app),B=window.__bd,btn=document.getElementById("cloud"),CH=300000;
-let uid=null,ready=false,busy=false,again=false,qt=null;
+let uid=null,ready=false,busy=false,again=false,qt=null,rt=null;
 const sid=()=>"b-"+(B.BOOK?btoa(unescape(encodeURIComponent(B.BOOK))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):"untitled");
 const headRef=()=>doc(db,"users",uid,"annotations",sid()),partsRef=()=>collection(db,"users",uid,"annotations",sid(),"parts");
 function ui(s,msg,tip){btn.dataset.s=s;btn.textContent=msg;btn.title=tip||"Cloud sync"}
-function fail(e){console.error("cloud sync:",e);const d=e&&e.code==="permission-denied";ui("err","⚠ Not synced · retry",d?"Firestore refused the write. Add a rule allowing users/{uid}/annotations/** (see notes), then tap to retry.":"Tap to retry. Your notes are still saved on this device.")}
+function fail(e){console.error("cloud sync:",e);const d=e&&e.code==="permission-denied";if(!d){clearTimeout(rt);rt=setTimeout(()=>{if(uid&&!busy){if(ready)push();else sync()}},15000)}ui("err","⚠ Not synced · retry",d?"Firestore refused the write. Add a rule allowing users/{uid}/annotations/** (see notes), then tap to retry.":"Tap to retry. Your notes are still saved on this device.")}
 /* split without cutting an emoji (surrogate pair) in half */
 function cut(str){const a=[];let p=0;while(p<str.length){let e=Math.min(str.length,p+CH);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}a.push(str.slice(p,e));p=e}return a.length?a:[""]}
 async function pull(h){
@@ -954,7 +952,7 @@ async function push(){
  }catch(e){fail(e)}
  busy=false;
  if(again){again=false;queue()}}
-function queue(){if(!uid||!ready)return;ui("busy","☁ Saving…");clearTimeout(qt);qt=setTimeout(push,2500)}
+function queue(){if(!uid||!ready)return;ui("busy","☁ Saving…");clearTimeout(qt);qt=setTimeout(push,800)}
 window.__sync={queue};
 async function sync(){
  if(!uid)return;
@@ -1075,8 +1073,11 @@ async function pullLib(){
   if(b)B.applyLib({front:frontOf(b),back:b.backCover||"",audio:audioOf(b)})
  }catch(e){console.error("library covers:",e)}}
 if(!B.BOOK)drawShell();
-onAuthStateChanged(auth,u=>{uid=u?u.uid:null;ready=false;if(!B.BOOK){dash.signed=!!u;if(u)dashLoad();else{dash.state="out";drawShell()}return}if(u)sync().then(r=>{if(r!=="reload")pullLib()});else ui("out","☁ Sign in to sync","Sign in with the same Google account as your library to save notes to the cloud")});
+onAuthStateChanged(auth,u=>{uid=u?u.uid:null;ready=false;if(!B.BOOK){dash.signed=!!u;if(u)dashLoad();else{dash.state="out";drawShell()}return}document.getElementById("cloudWarn").hidden=!!u;if(u)sync().then(r=>{if(r!=="reload")pullLib()});else ui("out","☁ Sign in to sync","Sign in with the same Google account as your library to save notes to the cloud")});
 const flushNow=()=>{if(document.visibilityState==="hidden"&&uid&&ready&&qt)push()};
 document.addEventListener("visibilitychange",flushNow);
+document.getElementById("cloudWarnBtn").onclick=()=>btn.click();
+addEventListener("online",()=>{if(uid&&!busy){if(ready)push();else sync()}});
+addEventListener("beforeunload",()=>{if(uid&&ready&&qt)push()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!uid)return;if(!B.BOOK){if(dash.state==="ok")dashLoad();return}if(ready&&!busy&&!qt)sync()});addEventListener("pagehide",flushNow);
 </script></body></html>
