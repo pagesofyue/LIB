@@ -1711,10 +1711,17 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       const booksSnap = await getDocs(booksCol());
       const books = booksSnap.docs.map(function(d){ return Object.assign({id: d.id}, d.data()); });
       let meta = {};
-      try{
-        const metaSnap = await getDoc(metaDoc());
-        if(metaSnap.exists()) meta = metaSnap.data();
-      }catch(e){}
+      // Never treat a failed read as "no lists": retry once, then fail loudly so nothing gets overwritten.
+      for(let attempt = 0; attempt < 2; attempt++){
+        try{
+          const metaSnap = await getDoc(metaDoc());
+          if(metaSnap.exists()) meta = metaSnap.data();
+          break;
+        }catch(e){
+          if(attempt === 1) throw e;
+          await new Promise(function(r){ setTimeout(r, 700); });
+        }
+      }
       return {
         books: books,
         tropeList: meta.tropeList || [],
@@ -1885,6 +1892,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   var selectedTropes = [];
   var tropeList = [];
   var genreList = [];
+  var listsUnsafe = false;
   var arcSourceList = [];
   var authorPhotos = {};
   var seriesInfo = {};
@@ -2061,6 +2069,48 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     setTimeout(function(){ b.style.display = 'none'; }, 6000);
   }
 
+  function safeSaveMeta(p){
+    if(listsUnsafe) return Promise.reject(new Error('settings were not loaded, so nothing is saved'));
+    return window.cloudStore.saveMeta(p);
+  }
+  var LISTS_SNAP_KEY = 'lunaria-lists-snapshots-v1';
+  function currentListsObj(){
+    return {tropeList: tropeList, genreList: genreList, arcSourceList: arcSourceList, readerLinks: readerLinks, customGenreColors: customGenreColors,
+      arcTeams: arcTeams, reviewPlatforms: reviewPlatforms, authorLinks: authorLinks, sourceInfo: sourceInfo, seriesInfo: seriesInfo, arcSourcePrefixes: arcSourcePrefixes};
+  }
+  function listsLookDefault(){
+    return genreList.join('|') === defaultGenres.join('|') && tropeList.join('|') === defaultTropes.join('|') && arcSourceList.join('|') === defaultArcSources.join('|');
+  }
+  function snapshotAndCheckLists(){
+    var snaps = [];
+    try{ snaps = JSON.parse(localStorage.getItem(LISTS_SNAP_KEY) || '[]'); }catch(e){}
+    if(!listsLookDefault()){
+      var cur = currentListsObj();
+      if(!snaps.length || JSON.stringify(snaps[0].lists) !== JSON.stringify(cur)){
+        snaps.unshift({t: Date.now(), lists: cur});
+        try{ localStorage.setItem(LISTS_SNAP_KEY, JSON.stringify(snaps.slice(0, 5))); }catch(e){}
+      }
+    } else if(snaps.length){
+      showListsRestoreBanner(snaps[0]);
+    }
+  }
+  function showListsRestoreBanner(snap){
+    var host = document.getElementById('saveBanner');
+    if(!host || document.getElementById('listsBanner')) return;
+    var b = document.createElement('div');
+    b.id = 'listsBanner';
+    b.className = 'banner';
+    b.style.display = 'block';
+    b.innerHTML = 'Your genre, trope and source lists look reset to the defaults. This device has a copy from ' + escapeHtml(new Date(snap.t).toLocaleString()) + '. ' +
+      '<button type="button" id="listsRestoreBtn" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid var(--dnf-deep);background:none;color:var(--dnf-deep);cursor:pointer;">Restore my lists</button> ' +
+      '<button type="button" id="listsKeepBtn" style="margin-left:4px;padding:4px 10px;border-radius:6px;border:1px solid var(--line-strong);background:none;color:var(--muted);cursor:pointer;">Keep as is</button>';
+    host.parentNode.insertBefore(b, host);
+    document.getElementById('listsRestoreBtn').onclick = async function(){
+      try{ await safeSaveMeta(snap.lists); location.reload(); }catch(e){ b.textContent = "Couldn't restore right now. Nothing was changed."; }
+    };
+    document.getElementById('listsKeepBtn').onclick = function(){ try{ localStorage.removeItem(LISTS_SNAP_KEY); }catch(e){} b.remove(); };
+  }
+
   var appInitialized = false;
 
   // One-time cleanup: corrects any casing/spacing variant of "Love Notes
@@ -2118,11 +2168,11 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
         }).catch(function(){});
       }catch(e){}
       if(data.tropeList && data.tropeList.length){ tropeList = data.tropeList; }
-      else { tropeList = defaultTropes.slice(); saveTropeList(); }
+      else { tropeList = defaultTropes.slice(); }
       if(data.genreList && data.genreList.length){ genreList = data.genreList; }
-      else { genreList = defaultGenres.slice(); saveGenreList(); }
+      else { genreList = defaultGenres.slice(); }
       if(data.arcSourceList && data.arcSourceList.length){ arcSourceList = data.arcSourceList; }
-      else { arcSourceList = defaultArcSources.slice(); saveArcSourceList(); }
+      else { arcSourceList = defaultArcSources.slice(); }
       readerLinks = data.readerLinks || [];
       customStampDataUrl = data.customStamp || '';
       authorPhotos = data.authorPhotos || {};
@@ -2135,6 +2185,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       arcTeams = data.arcTeams || [];
       reviewPlatforms = data.reviewPlatforms || [];
       importLegacyPlatformDashboardData();
+      snapshotAndCheckLists();
       setSync('idle');
       normalizeArcSourceNames();
     }catch(e){
@@ -2154,8 +2205,9 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       arcSourcePrefixes = {};
       arcTeams = [];
       reviewPlatforms = [];
+      listsUnsafe = true;
       setSync('error');
-      showBanner("Couldn't load your library from the cloud. Check your connection and refresh.");
+      showBanner("Couldn't load your library from the cloud. Nothing was changed or overwritten. Check your connection and refresh.");
     }
     renderArcSourceList();
     renderLinks();
@@ -2184,7 +2236,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   }
 
   async function savePlatformDashboardMeta(){
-    try{ await window.cloudStore.saveMeta({arcTeams: arcTeams, reviewPlatforms: reviewPlatforms}); }catch(e){}
+    try{ await safeSaveMeta({arcTeams: arcTeams, reviewPlatforms: reviewPlatforms}); }catch(e){}
   }
 
   async function saveBookRemote(book){
@@ -2211,49 +2263,49 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   }
 
   async function saveTropeList(){
-    try{ await window.cloudStore.saveMeta({tropeList: tropeList}); }catch(e){}
+    try{ await safeSaveMeta({tropeList: tropeList}); }catch(e){}
   }
 
   async function saveGenreList(){
-    try{ await window.cloudStore.saveMeta({genreList: genreList}); }catch(e){}
+    try{ await safeSaveMeta({genreList: genreList}); }catch(e){}
   }
 
   async function saveArcSourceList(){
-    try{ await window.cloudStore.saveMeta({arcSourceList: arcSourceList}); }catch(e){}
+    try{ await safeSaveMeta({arcSourceList: arcSourceList}); }catch(e){}
   }
 
   async function saveAuthorPhotos(){
-    try{ await window.cloudStore.saveMeta({authorPhotos: authorPhotos}); }catch(e){
+    try{ await safeSaveMeta({authorPhotos: authorPhotos}); }catch(e){
       showBanner("Couldn't save that photo. Try a smaller image, then try again.");
     }
   }
 
   async function saveSeriesInfo(){
-    try{ await window.cloudStore.saveMeta({seriesInfo: seriesInfo}); }catch(e){
+    try{ await safeSaveMeta({seriesInfo: seriesInfo}); }catch(e){
       showBanner("Couldn't save that series info. Try again.");
     }
   }
 
   async function saveAuthorLinks(){
-    try{ await window.cloudStore.saveMeta({authorLinks: authorLinks}); }catch(e){
+    try{ await safeSaveMeta({authorLinks: authorLinks}); }catch(e){
       showBanner("Couldn't save that info. Try again.");
     }
   }
 
   async function saveSourceInfo(){
-    try{ await window.cloudStore.saveMeta({sourceInfo: sourceInfo}); }catch(e){
+    try{ await safeSaveMeta({sourceInfo: sourceInfo}); }catch(e){
       showBanner("Couldn't save that info. Try again.");
     }
   }
 
   async function saveCustomGenreColors(){
-    try{ await window.cloudStore.saveMeta({customGenreColors: customGenreColors}); }catch(e){
+    try{ await safeSaveMeta({customGenreColors: customGenreColors}); }catch(e){
       showBanner("Couldn't save that color. Try again.");
     }
   }
 
   async function saveArcSourcePrefixes(){
-    try{ await window.cloudStore.saveMeta({arcSourcePrefixes: arcSourcePrefixes}); }catch(e){
+    try{ await safeSaveMeta({arcSourcePrefixes: arcSourcePrefixes}); }catch(e){
       showBanner("Couldn't save that prefix. Try again.");
     }
   }
@@ -3238,7 +3290,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     });
   })();
   async function saveKindleBatchNames(){
-    try{ await window.cloudStore.saveMeta({kindleBatchNames: kindleBatchNames}); }catch(e){
+    try{ await safeSaveMeta({kindleBatchNames: kindleBatchNames}); }catch(e){
       showBanner("Couldn't save that box name. Try again.");
     }
   }
@@ -4727,7 +4779,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       setSync('syncing');
       try{
         await window.cloudStore.replaceAllBooks(restoredAll);
-        await window.cloudStore.saveMeta({tropeList: tropeList, genreList: genreList, arcSourceList: arcSourceList, readerLinks: readerLinks, authorPhotos: authorPhotos, seriesInfo: seriesInfo, authorLinks: authorLinks, sourceInfo: sourceInfo, customGenreColors: customGenreColors, arcSourcePrefixes: arcSourcePrefixes, arcTeams: arcTeams, reviewPlatforms: reviewPlatforms, tbrList: tbrList});
+        await safeSaveMeta({tropeList: tropeList, genreList: genreList, arcSourceList: arcSourceList, readerLinks: readerLinks, authorPhotos: authorPhotos, seriesInfo: seriesInfo, authorLinks: authorLinks, sourceInfo: sourceInfo, customGenreColors: customGenreColors, arcSourcePrefixes: arcSourcePrefixes, arcTeams: arcTeams, reviewPlatforms: reviewPlatforms, tbrList: tbrList});
         setSync('idle');
       }catch(e){
         setSync('error');
@@ -4955,7 +5007,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   });
 
   async function saveLinks(){
-    try{ await window.cloudStore.saveMeta({readerLinks: readerLinks}); }catch(e){
+    try{ await safeSaveMeta({readerLinks: readerLinks}); }catch(e){
       showBanner("Couldn't save your links. Try again in a moment.");
     }
   }
@@ -5296,7 +5348,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
     if(!file) return;
     resizeImagePreserveAlpha(file, 240).then(function(dataUrl){
       customStampDataUrl = dataUrl;
-      window.cloudStore.saveMeta({customStamp: dataUrl}).catch(function(){
+      safeSaveMeta({customStamp: dataUrl}).catch(function(){
         showBanner("Saved for this session, but couldn't sync your custom stamp — check your connection.");
       });
       renderPostcardPreview();
@@ -5306,7 +5358,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 
   document.getElementById('postcardStampResetBtn').onclick = function(){
     customStampDataUrl = '';
-    window.cloudStore.saveMeta({customStamp: ''}).catch(function(){});
+    safeSaveMeta({customStamp: ''}).catch(function(){});
     renderPostcardPreview();
   };
 
@@ -5494,7 +5546,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       return;
     }
     try{
-      await window.cloudStore.saveMeta({tbrList: next});
+      await safeSaveMeta({tbrList: next});
     }catch(e){
       showBanner("Couldn't save it to your TBR, so it's still in your library. Try again.");
       return;
