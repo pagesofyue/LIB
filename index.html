@@ -1050,6 +1050,9 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
 .ann-actions .small-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:7px 8px;font-size:12.5px;}
 @media(min-width:640px){.ann-grid{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));}}
 @media(max-width:640px){.ann-actions{grid-template-columns:1fr;}}
+/* download button sits with the other card buttons */
+.card-actions .post-image-btn:has(+ .dl-btn){margin-right:0;}
+.card-actions .dl-btn{margin-right:auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
 </style>
 </head>
 <body>
@@ -2932,7 +2935,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       dupBadgeHtml +
       '<div class="card-top">' +
         '<div class="cover-col cc">' + ribbonHtml + cardCoversHtml(b, coverHtml) + '</div>' +
-        '<div class="card-info"><div class="card-titlerow"><h3>' + escapeHtml(b.title) + '</h3>' + dlIconHtml(b, 16) + '</div>' +
+        '<div class="card-info"><div class="card-titlerow"><h3>' + escapeHtml(b.title) + '</h3></div>' +
         (b.author ? '<p class="byline">' + escapeHtml(b.author) + '</p>' : '') +
         seriesHtml + kindleHtml + arcSourceHtml + pagesHtml + ratingHtml + '</div>' +
         stampColHtml +
@@ -2940,6 +2943,7 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
       progressHtml +
       '<div class="card-actions">' +
         '<a class="icon-btn post-image-btn" href="./social.html?tab=review&book=' + encodeURIComponent(b.id) + '" target="_blank" rel="noopener" title="Create post image"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"1.6\"/><path d=\"m21 15-4.5-4.5L6 21\"/><path d=\"M17 3v4M15 5h4\"/></svg></a>' +
+        dlButtonHtml(b) +
         '<button class="icon-btn postcard-btn" title="Postcard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 8 10 6 10-6"/></svg></button>' +
         '<button class="icon-btn review-btn" title="Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' +
         '<button class="icon-btn edit-btn" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>' +
@@ -5389,6 +5393,11 @@ body.kindle-form #blurbToggle,body.kindle-form #pubInfoToggle{border:none;paddin
   var VL_ICONS = {'star': '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.100 1 5.800L12 16.8 6.8 19.600l1-5.800L3.500 9.700l5.900-.8z"/>', 'tag': '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>', 'heart': '<path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.5 1.1 5.4 3.2C13.9 6.1 15.4 5 17.4 5c3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/>', 'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3-5.5 6.5-5.5s6 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.300 3.5 5.2"/>', 'check': '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>', 'link': '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>', 'layers': '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>', 'book': '<path d="M12 6.5C10.5 5.300 8.300 4.700 5 4.700v13.6c3.300 0 5.5.6 7 1.8 1.5-1.2 3.700-1.8 7-1.8V4.700c-3.300 0-5.5.6-7 1.8z"/><path d="M12 6.5v13.6"/>', 'spark': '<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 17v4M17 19h4"/>', 'headphones': '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>', 'ext': '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 'pencil': '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>'};
   function vlIcon(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (VL_ICONS[n] || '') + '</svg>'; }
   // small download icon beside a book's name (no label); only when the book has a download link
+  function dlButtonHtml(b){
+    var u = b && b.downloadLink;
+    if(!u || !/^https?:\/\//i.test(u)) return '';
+    return '<a class="icon-btn dl-btn" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer" title="Download" aria-label="Download" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></a>';
+  }
   function dlIconHtml(b, size){
     var u = b && b.downloadLink;
     if(!u || !/^https?:\/\//i.test(u)) return '';
