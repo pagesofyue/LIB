@@ -120,8 +120,8 @@ textarea{font:inherit;font-size:14px;width:100%;color:var(--fg);background:var(-
 .inf{position:absolute;inset:0}
 .ic{position:absolute;left:60px;top:60px;width:250px;height:375px;overflow:hidden;background:#e6dff0;color:#3f2d66;box-shadow:3px 6px 14px rgba(40,20,70,.3);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font:700 26px 'Playfair Display',serif}
 .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.im{position:absolute;left:340px;top:60px;right:60px;height:375px;overflow:hidden;display:flex;flex-direction:column;gap:calc(16px*var(--k,1))}
-.im .mi,.im .se,.im .au,.im .hd{line-height:1.45}
+.im{position:absolute;left:340px;top:60px;right:60px;height:375px;overflow:hidden;display:flex;flex-direction:column;gap:calc(10px*var(--k,1))}
+.im .mi,.im .se,.im .au,.im .hd{line-height:1.15}.im .au,.im .se{white-space:nowrap}.im .au .hn{font-size:.7em;opacity:.75}
 .im .mi{font-size:calc(20px*var(--k,1)*var(--kt,1))}
 .im h2{font:700 44px/1.1 'Playfair Display',serif;margin:0;white-space:nowrap}
 .im .au{font-size:calc(26px*var(--k,1))}.im .hd{font-size:calc(19px*var(--k,1));opacity:.75}.im .se{font-size:calc(20px*var(--k,1))}.im .rt{font-size:calc(38px*var(--k,1))}.im .rn{font-size:calc(18px*var(--k,1))}
@@ -385,23 +385,21 @@ function buildInfo(){
  const c=S.cover,f=S.info,L=div("inf"),T=c.title||bookName(),mk2=(cl,t)=>{const e=div(cl);e.textContent=t;return e};
  const ic=div("ic");if(c.front){const i=new Image();i.src=c.front;i.alt="";i.draggable=false;i.onerror=()=>i.remove();fitImg(i,(c.adj||{}).front);ic.append(i)}ic.prepend(document.createTextNode(T));
  const im=div("im"),h=document.createElement("h2");h.textContent=T;im.append(h);
- if(c.author)im.append(mk2("au",c.author));
- if(f.handle)im.append(mk2("hd",/^[@]|^https?:/i.test(f.handle)?f.handle:"@"+f.handle));
- if(c.series){const n=/^\d+$/.test(c.idx)?roman(+c.idx):c.idx;im.append(mk2("se",c.series+(n?" · Book "+n:"")))}
+ const hdl=f.handle?(/^[@]|^https?:/i.test(f.handle)?f.handle:"@"+f.handle):"";
+ if(c.author||hdl){const a=div("au");if(c.author)a.append(document.createTextNode(c.author));if(hdl){if(c.author)a.append(document.createTextNode(" "));const hn=document.createElement("span");hn.className="hn";hn.textContent=c.author?"("+hdl+")":hdl;a.append(hn)}im.append(a)}
+ if(c.series){const ix=String(c.idx||"").trim();im.append(mk2("se",c.series+(ix?", "+(/^\d+$/.test(ix)?"#"+ix:ix):"")))}
+ if(f.source)im.append(mk2("mi",f.source=="ARC"&&f.arc?"ARC · "+f.arc:f.source));
+ const trs=String(f.tropes||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean),gt=[String(f.genre||"").trim(),trs.join(", ")].filter(Boolean).join(" ∙ ");
+ if(gt)im.append(mk2("mi",gt));
  if(f.rating>0){const r=div("rt");r.style.setProperty("--p",f.rating/5*100+"%");r.append(document.createTextNode("★★★★★"));const i=document.createElement("i");i.textContent="★★★★★";r.append(i);const w=div("");w.append(r,mk2("rn",f.rating+" / 5"));im.append(w)}
- const mi=(k,v)=>mk2("mi",k+" : "+v);
- if(f.genre)im.append(mi("Genre",f.genre));
- const trs=String(f.tropes||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
- if(trs.length)im.append(mi("Trope",trs.join(", ")));
- if(f.source)im.append(mi("Source",f.source=="ARC"&&f.arc?"ARC · "+f.arc:f.source));
  const q=div("iq");(f.links||[]).filter(x=>x.u&&x.u.trim()).slice(0,8).forEach(x=>{const t=div("qt"),u=normUrl(x.u.trim());t.append(qrCanvas(u),mk2("ql",x.l||u.replace(/^https?:\/\/(www\.)?/,"").split("/")[0]));q.append(t)});
  L.append(ic,im,div("isp"),mk2("ib",f.blurb||""),q);return L}
 function fitInfoText(){
  const im=page.querySelector(".inf .im");if(!im||im.clientHeight<=0)return;
  const h2=im.querySelector("h2"),fits=()=>im.scrollHeight<=im.clientHeight+1;
- let T=44;
- if(h2){h2.style.fontSize="44px";if(h2.scrollWidth>h2.clientWidth+1){let lo=8,hi=44;while(hi-lo>.25){const m=(lo+hi)/2;h2.style.fontSize=m+"px";if(h2.scrollWidth<=h2.clientWidth+1)lo=m;else hi=m}T=lo}}
- const apply=(k,kt)=>{im.style.setProperty("--k",k);im.style.setProperty("--kt",kt);if(h2)h2.style.fontSize=(T*k)+"px"};
+ const lines=[[h2,44],[im.querySelector(".au"),26],[im.querySelector(".se"),20]].filter(x=>x[0]);
+ const fitLine=(e,b)=>{e.style.fontSize=b+"px";if(e.scrollWidth<=e.clientWidth+1)return;let lo=6,hi=b;while(hi-lo>.25){const m=(lo+hi)/2;e.style.fontSize=m+"px";if(e.scrollWidth<=e.clientWidth+1)lo=m;else hi=m}e.style.fontSize=lo+"px"};
+ const apply=(k,kt)=>{im.style.setProperty("--k",k);im.style.setProperty("--kt",kt);lines.forEach(([e,b])=>fitLine(e,b*k))};
  apply(1,1);if(fits())return;
  let lo=.6,hi=1;apply(1,lo);
  if(fits()){while(hi-lo>.01){const m=(lo+hi)/2;apply(1,m);if(fits())lo=m;else hi=m}apply(1,lo);return}
